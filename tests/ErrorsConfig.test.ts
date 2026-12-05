@@ -434,28 +434,16 @@ describe("errors", () => {
     });
   });
 
-  test("Using --debug and --optimize for hot", async () => {
-    const output = await run("valid", ["hot", "--debug"]);
+  test("using both --debug and --optimize", async () => {
+    const output = await run("valid", ["make", "--debug", "--optimize"]);
 
     expect(output).toMatchInlineSnapshot(`
-      ⧙── REDUNDANT FLAGS ─────────────────────────────────────────────────────────────⧘
+      ⧙── CLASHING FLAGS ──────────────────────────────────────────────────────────────⧘
 
-      ⧙--debug⧘ and ⧙--optimize⧘ only make sense for ⧙elm-watch make⧘.
-      When using ⧙elm-watch hot⧘, you can switch mode in the browser.
+      ⧙--debug⧘ and ⧙--optimize⧘ cannot be used at the same time.
     `);
 
-    expect(await run("valid", ["hot", "--optimize"])).toBe(output);
-
     expect(await run("valid", ["hot", "--optimize", "--debug"])).toBe(output);
-  });
-
-  test("using both --debug and --optimize for make", async () => {
-    expect(await run("valid", ["make", "--debug", "--optimize"]))
-      .toMatchInlineSnapshot(`
-        ⧙── CLASHING FLAGS ──────────────────────────────────────────────────────────────⧘
-
-        ⧙--debug⧘ and ⧙--optimize⧘ cannot be used at the same time.
-      `);
   });
 
   test("unknown targets", async () => {

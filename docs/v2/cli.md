@@ -19,14 +19,14 @@ The `elm-watch` command uses the closest [elm-watch.json](../elm-watch.json/) up
 ## elm-watch hot
 
 ```
-elm-watch hot [target names...]
+elm-watch hot [--debug|--optimize] [target names...]
 ```
 
 Compiles your targets, and recompiles whenever your Elm files change. The compiled JS gets extra code for [hot reloading](../hot-reloading/) and the [browser UI](../ui/), and connects to elm-watch via WebSocket.
 
 Only targets that are open in a browser are compiled. The rest are only type checked, which is faster. The most recently used target is compiled first.
 
-There are no `--debug` and `--optimize` flags: Switch compilation mode per target in the [browser UI](../ui/#the-browser-ui) instead.
+You can switch compilation mode per target in the [browser UI](../ui/#the-browser-ui). elm-watch remembers your choice. `--debug` and `--optimize` set the mode for targets you haven’t switched in the browser.
 
 It restarts itself when `elm-watch.json` changes. Stop it with ctrl+c.
 

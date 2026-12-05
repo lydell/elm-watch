@@ -44,11 +44,12 @@ ${bold("elm-watch init [--javascript|--typescript]")}
 ${bold("elm-watch make [--debug|--optimize] [target names...]")}
     Compile Elm code into JS. Similar to ${bold("elm make")}.
 
-${bold("elm-watch hot [target names...]")}
+${bold("elm-watch hot [--debug|--optimize] [target names...]")}
     Recompile whenever your Elm files change,
     and reload the compiled JS in the browser.
     You can switch to ${bold("--debug")} and ${bold("--optimize")}
-    mode in the browser.
+    mode in the browser. The flags set the mode for
+    targets you haven’t switched in the browser.
 
 By default all targets in the closest ${elmWatchJson} are built.
 Pass ${bold("target names")} to only build some. Names are matched by substring!

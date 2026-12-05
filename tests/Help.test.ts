@@ -65,11 +65,12 @@ describe("help", () => {
       ⧙elm-watch make [--debug|--optimize] [target names...]⧘
           Compile Elm code into JS. Similar to ⧙elm make⧘.
 
-      ⧙elm-watch hot [target names...]⧘
+      ⧙elm-watch hot [--debug|--optimize] [target names...]⧘
           Recompile whenever your Elm files change,
           and reload the compiled JS in the browser.
           You can switch to ⧙--debug⧘ and ⧙--optimize⧘
-          mode in the browser.
+          mode in the browser. The flags set the mode for
+          targets you haven’t switched in the browser.
 
       By default all targets in the closest ⧙elm-watch.json⧘ are built.
       Pass ⧙target names⧘ to only build some. Names are matched by substring!
@@ -157,11 +158,12 @@ describe("help", () => {
         elm-watch make [--debug|--optimize] [target names...]
             Compile Elm code into JS. Similar to elm make.
 
-        elm-watch hot [target names...]
+        elm-watch hot [--debug|--optimize] [target names...]
             Recompile whenever your Elm files change,
             and reload the compiled JS in the browser.
             You can switch to --debug and --optimize
-            mode in the browser.
+            mode in the browser. The flags set the mode for
+            targets you haven’t switched in the browser.
 
         By default all targets in the closest elm-watch.json are built.
         Pass target names to only build some. Names are matched by substring!

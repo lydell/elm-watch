@@ -16,6 +16,7 @@ import {
   touch,
 } from "./Helpers.ts";
 import {
+  assertCompilationMode,
   cleanupAfterEachTest,
   expandUi,
   fixtureDir,
@@ -29,6 +30,29 @@ expect.addSnapshotSerializer(stringSnapshotSerializer);
 
 describe("hot", () => {
   afterEach(cleanupAfterEachTest);
+
+  test("--debug and --optimize set the initial compilation mode", async () => {
+    for (const compilationMode of ["debug", "optimize"] as const) {
+      let checked = false;
+      await run({
+        fixture: "late-init",
+        args: [`--${compilationMode}`],
+        scripts: ["Main.js"],
+        isTTY: false,
+        init: (node) => {
+          window.Elm?.["Main"]?.init({ node });
+        },
+        onIdle: () => {
+          expandUi();
+          assertCompilationMode(compilationMode);
+          checked = true;
+          return "Stop";
+        },
+      });
+      expect(checked).toBe(true);
+      await cleanupAfterEachTest();
+    }
+  });
 
   test("late init", async () => {
     const { onlyExpandedRenders } = await run({

@@ -106,7 +106,7 @@ export async function run(
       return { tag: "Exit", exitCode: 1 };
 
     case "Parsed": {
-      const parseArgsResult = CliArgs.parseArgs(runMode, args);
+      const parseArgsResult = CliArgs.parseArgs(args);
 
       switch (parseArgsResult.tag) {
         case "UnknownFlags":
@@ -117,10 +117,6 @@ export async function run(
               parseArgsResult.unknownFlags,
             ),
           );
-          return { tag: "Exit", exitCode: 1 };
-
-        case "DebugOptimizeForHot":
-          terminal.errorTemplate(Errors.debugOptimizeForHot());
           return { tag: "Exit", exitCode: 1 };
 
         case "DebugOptimizeClash":

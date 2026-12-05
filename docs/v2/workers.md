@@ -10,7 +10,7 @@ Elm has [Platform.worker] programs – programs without `view`. They are sometim
 
 Hot reloading works in both, with two differences compared to a web page:
 
-- There’s no [browser UI](../ui/#the-browser-ui). elm-watch logs to the console instead. To start in optimize mode, use the `compilationMode` option of the [JavaScript API](../javascript-api/). (Worker programs have no debug mode.)
+- There’s no [browser UI](../ui/#the-browser-ui). elm-watch logs to the console instead. To run in optimize mode, start with `elm-watch hot --optimize` (or the `compilationMode` option of the [JavaScript API](../javascript-api/)). (Worker programs have no debug mode.)
 - There’s no page to reload. When a change can’t be hot reloaded (such as adding a port), or in optimize mode, elm-watch logs a message, and you need to restart your program yourself.
 
 To restart automatically instead, define `globalThis.ELM_WATCH_FULL_RELOAD`:

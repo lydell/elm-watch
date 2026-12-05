@@ -1,5 +1,5 @@
 import { isNonEmptyArray, type NonEmptyArray } from "./NonEmptyArray.ts";
-import type { CliArg, CompilationMode, RunMode } from "./Types.ts";
+import type { CliArg, CompilationMode } from "./Types.ts";
 
 type ParseArgsResult =
   | {
@@ -11,13 +11,9 @@ type ParseArgsResult =
       tag: "UnknownFlags";
       unknownFlags: NonEmptyArray<CliArg>;
     }
-  | { tag: "DebugOptimizeClash" }
-  | { tag: "DebugOptimizeForHot" };
+  | { tag: "DebugOptimizeClash" };
 
-export function parseArgs(
-  runMode: RunMode,
-  args: Array<CliArg>,
-): ParseArgsResult {
+export function parseArgs(args: Array<CliArg>): ParseArgsResult {
   let debug = false;
   let optimize = false;
   const unknownFlags: Array<CliArg> = [];
@@ -42,18 +38,8 @@ export function parseArgs(
     }
   }
 
-  switch (runMode) {
-    case "hot":
-      if (debug || optimize) {
-        return { tag: "DebugOptimizeForHot" };
-      }
-      break;
-
-    case "make":
-      if (debug && optimize) {
-        return { tag: "DebugOptimizeClash" };
-      }
-      break;
+  if (debug && optimize) {
+    return { tag: "DebugOptimizeClash" };
   }
 
   if (isNonEmptyArray(unknownFlags)) {
