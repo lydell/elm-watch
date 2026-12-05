@@ -17,11 +17,11 @@ export function spawn(file, args, options) {
     ? // When installing Elm with npm or elm-tooling, we have
       // `node_modules/.bin/elm.cmd`, and the fake `elm`s in the tests also have
       // an `elm.cmd` next to them. `.cmd` files cannot be executed directly
-      // with `child_process.spawn` – it requires a shell. When using a shell,
-      // we must pass everything as a single string and escape stuff ourselves.
-      childProcess.spawn(windowsCommand(file, args), {
+      // with `child_process.spawn` – they need to be run via cmd.exe. See
+      // `windowsShellCommand` in src/Spawn.ts.
+      childProcess.spawn(cmdExe(), windowsShellArgs(file, args), {
         ...options,
-        shell: true,
+        windowsVerbatimArguments: true,
       })
     : childProcess.spawn(file, args, options);
 }
@@ -34,22 +34,35 @@ export function spawn(file, args, options) {
  */
 export function spawnSync(file, args, options) {
   return IS_WINDOWS
-    ? // See `spawn` above for why we need `shell: true` on Windows.
-      childProcess.spawnSync(windowsCommand(file, args), {
+    ? // See `spawn` above for why we go via cmd.exe on Windows.
+      childProcess.spawnSync(cmdExe(), windowsShellArgs(file, args), {
         ...options,
         encoding: "utf8",
-        shell: true,
+        windowsVerbatimArguments: true,
       })
     : childProcess.spawnSync(file, args, { ...options, encoding: "utf8" });
 }
 
 /**
- * @param {string} file
- * @param {Array<string>} args
  * @returns {string}
  */
-function windowsCommand(file, args) {
-  return [file, ...args].map(windowsEscape).join(" ");
+function cmdExe() {
+  return process.env["ComSpec"] ?? "cmd.exe";
+}
+
+/**
+ * @param {string} file
+ * @param {Array<string>} args
+ * @returns {Array<string>}
+ */
+function windowsShellArgs(file, args) {
+  return [
+    "/d",
+    "/v:off",
+    "/s",
+    "/c",
+    `"${[file, ...args].map(windowsEscape).join(" ")}"`,
+  ];
 }
 
 /**

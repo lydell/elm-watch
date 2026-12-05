@@ -295,21 +295,57 @@ function spawnChild(command: Command):
   // If the Elm binary is `elm.exe`, we can spawn it directly. But when
   // installing Elm with npm or elm-tooling, we have `node_modules/.bin/elm.cmd`
   // which in turn calls an `elm.exe` elsewhere. `.cmd` files cannot be executed
-  // directly with `child_process.spawn` – it requires a shell, which is why we
-  // pass `shell: true` here. However, when using that option we must pass
-  // everything as a single string and escape stuff ourselves.
-  return /\.exe$/i.test(file)
-    ? {
-        child: childProcess.spawn(file, command.args, command.options),
-        usesShell: false,
-      }
-    : {
-        child: childProcess.spawn(
-          [file, ...command.args].map(windowsEscape).join(" "),
-          { ...command.options, shell: true },
-        ),
-        usesShell: true,
-      };
+  // directly with `child_process.spawn` – they need to be run via cmd.exe.
+  if (/\.exe$/i.test(file)) {
+    return {
+      child: childProcess.spawn(file, command.args, command.options),
+      usesShell: false,
+    };
+  }
+
+  const shell = windowsShellCommand(file, command.args, command.options.env);
+  return {
+    child: childProcess.spawn(shell.command, shell.args, {
+      ...command.options,
+      windowsVerbatimArguments: true,
+    }),
+    usesShell: true,
+  };
+}
+
+// Like `shell: true`, which runs `cmd.exe /d /s /c "command"`, but also passes
+// `/v:off`. With `shell: true`, delayed expansion is enabled if the
+// `DelayedExpansion` registry value says so, and then `!` (and sometimes `^`)
+// in arguments are changed even inside double quotes: `!VAR!` is expanded and
+// lone `!` are removed. That would break file paths containing `!`. `/v:off`
+// also applies to the `.cmd` file run by cmd.exe. `/d` skips AutoRun commands
+// from the registry. `/s` makes cmd.exe strip the outer double quotes we add.
+// `windowsVerbatimArguments` must be used, since we escape everything
+// ourselves.
+export function windowsShellCommand(
+  file: string,
+  args: Array<string>,
+  env: Env,
+): { command: string; args: Array<string> } {
+  return {
+    command: getWindowsEnv(env, "COMSPEC") ?? "cmd.exe",
+    args: [
+      "/d",
+      "/v:off",
+      "/s",
+      "/c",
+      `"${[file, ...args].map(windowsEscape).join(" ")}"`,
+    ],
+  };
+}
+
+// Environment variables are case insensitive on Windows. Node.js sorts the
+// keys and uses the first match, so do the same here.
+function getWindowsEnv(env: Env, name: string): string | undefined {
+  const key = Object.keys(env)
+    .sort()
+    .find((key2) => key2.toUpperCase() === name);
+  return key === undefined ? undefined : env[key];
 }
 
 // Like `which`, but for Windows only. We only ever spawn `elm` and `lamdera`,
@@ -322,20 +358,11 @@ export function findOnWindowsPath(
   platformPath: path.PlatformPath = path,
   isFile: (file: string) => boolean = isFileOnDisk,
 ): string | undefined {
-  // Environment variables are case insensitive on Windows. Node.js sorts the
-  // keys and uses the first match, so do the same here.
-  const getEnv = (name: string): string | undefined => {
-    const key = Object.keys(env)
-      .sort()
-      .find((key2) => key2.toUpperCase() === name);
-    return key === undefined ? undefined : env[key];
-  };
-
-  const extensions = (getEnv("PATHEXT") ?? ".COM;.EXE;.BAT;.CMD")
+  const extensions = (getWindowsEnv(env, "PATHEXT") ?? ".COM;.EXE;.BAT;.CMD")
     .split(";")
     .filter((extension) => extension !== "");
 
-  const dirs = (getEnv("PATH") ?? "")
+  const dirs = (getWindowsEnv(env, "PATH") ?? "")
     .split(platformPath.delimiter)
     // PATH entries are allowed to be wrapped in double quotes on Windows.
     .map((dir) => dir.replace(/^"(.*)"$/, "$1"))
@@ -370,7 +397,7 @@ export function windowsEscape(arg: string): string {
   // turn `Hi %PATH%` into `"Hi "%"PATH"%""` (multiple double quoted strings
   // with bare percentage signs in between).
   // The easiest way to play around with escaping on Windows is to run the following:
-  // child_process.spawn('node -p process.argv "put stuff here"', { shell: true, stdio: 'inherit' })
+  // child_process.spawn('cmd.exe', ['/d', '/v:off', '/s', '/c', '"node -p process.argv "put stuff here""'], { windowsVerbatimArguments: true, stdio: 'inherit' })
   // That prints an array of the arguments `node` receives. Check if the last argument
   // contains all the text you wrote within the double quotes unchanged.
   // A double quote would end the quoting and let cmd.exe interpret the rest

@@ -6,11 +6,15 @@ import { afterEach, describe, expect, test } from "vitest";
 
 import type { Env } from "../src/Env.ts";
 import { IS_WINDOWS } from "../src/IsWindows.ts";
-import { findOnWindowsPath, windowsEscape } from "../src/Spawn.ts";
+import {
+  findOnWindowsPath,
+  windowsEscape,
+  windowsShellCommand,
+} from "../src/Spawn.ts";
 import { markAsAbsolutePath } from "../src/Types.ts";
 import { waitFor } from "./Helpers.ts";
 
-// `findOnWindowsPath` and `windowsEscape` are only used on Windows, so they are
+// `findOnWindowsPath`, `windowsEscape` and `windowsShellCommand` are only used on Windows, so they are
 // tested directly here (using `path.win32` and a fake file system) to make the
 // tests run on any platform.
 
@@ -126,6 +130,35 @@ describe("windowsEscape", () => {
         "Cannot safely pass an argument containing double quotes or newlines to cmd.exe",
       );
     }
+  });
+});
+
+describe("windowsShellCommand", () => {
+  test("runs cmd.exe with delayed expansion off and everything quoted", () => {
+    expect(
+      windowsShellCommand(
+        "C:\\Wow!\\node_modules\\.bin\\elm.cmd",
+        ["make", "--output=C:\\Wow!\\main.js", "src\\Main.elm"],
+        {},
+      ),
+    ).toStrictEqual({
+      command: "cmd.exe",
+      args: [
+        "/d",
+        "/v:off",
+        "/s",
+        "/c",
+        '""C:\\Wow!\\node_modules\\.bin\\elm.cmd" "make" "--output=C:\\Wow!\\main.js" "src\\Main.elm""',
+      ],
+    });
+  });
+
+  test("uses ComSpec, case insensitively", () => {
+    expect(
+      windowsShellCommand("elm.cmd", [], {
+        comspec: "C:\\Windows\\system32\\cmd.exe",
+      }).command,
+    ).toBe("C:\\Windows\\system32\\cmd.exe");
   });
 });
 
