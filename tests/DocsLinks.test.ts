@@ -20,7 +20,8 @@ const links = new Map(
   ),
 );
 
-// Mimics kramdown’s auto-generated header IDs.
+// Mimics kramdown’s auto-generated header IDs, for GFM input like on GitHub
+// Pages: Leading digits are kept, so “3. Foo” becomes `3-foo`.
 function headingIds(markdown: string): Set<string> {
   const ids = new Set<string>();
   let inFence = false;
@@ -51,7 +52,6 @@ function headingIds(markdown: string): Set<string> {
               .replace(/-{2,3}/g, ""),
       )
       .join("")
-      .replace(/^[^a-zA-Z]+/, "")
       .replace(/[^a-zA-Z0-9 _-]/g, "")
       .replace(/ /g, "-")
       .toLowerCase();
@@ -163,11 +163,16 @@ describe("docs links", () => {
       filesIn(path.join("docs", "v2"), [".md"]).flatMap((file) => {
         const page = path.basename(file, ".md");
         return Array.from(
-          read(file).matchAll(/\]\(((?:\.\.\/|#)[^)\s]*)\)/g),
+          read(file).matchAll(/\]\(((?:\.\.\/|\.\/|#)[^)\s]*)\)/g),
           ([, href = ""]) => {
+            // Pages are served as `page/`, except index.md which is served
+            // as `/v2/` itself. So `#` and `./` are relative to the page.
+            const pagePrefix = page === "index" ? "" : `${page}/`;
             const target = href.startsWith("#")
-              ? `${page === "index" ? "" : `${page}/`}${href}`
-              : href.slice("../".length);
+              ? `${pagePrefix}${href}`
+              : href.startsWith("./")
+                ? `${pagePrefix}${href.slice("./".length)}`
+                : href.slice("../".length);
             const error = checkTarget(target);
             return error === undefined
               ? undefined

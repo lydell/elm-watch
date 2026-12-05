@@ -28,7 +28,7 @@ npx elm-watch hot
 
 ## I want to…
 
-- [Load the compiled JS in my HTML](./getting-started/#create-an-html-file)
+- [Load the compiled JS in my HTML](./getting-started/#3-create-an-html-file)
 - [Pass flags and use ports](./compiled-js/)
 - [Make a `Browser.application` work](./server/#indexhtml)
 - [Switch an existing project to elm-watch](./existing-project/)
