@@ -215,6 +215,7 @@ describe("errors", () => {
         "type": "application",
         "elmJson": "elm.json",
         Run \`elm-watch init\` to add them automatically.
+        Learn more: https://lydell.github.io/elm-watch/v2/link#migrating-targets
         Got: {
           "inputs": Array(1),
           "output": "main.js"

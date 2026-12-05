@@ -13,6 +13,9 @@ export const DOCS_LINK_KEYS = [
   "allowed-hosts",
   "network-exposure",
   "https",
+  "migrating",
+  "migrating-targets",
+  "migrating-postprocess",
 ] as const;
 
 export type DocsLinkKey = (typeof DOCS_LINK_KEYS)[number];

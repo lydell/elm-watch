@@ -258,6 +258,9 @@ describe("init --javascript and --typescript", () => {
 
       Main: elm.json
 
+      Other changes in elm-watch 2 might affect you too. Read the migration guide:
+      https://lydell.github.io/elm-watch/v2/link#migrating
+
       Run it like so:
 
           node --watch elm-watch.mjs hot

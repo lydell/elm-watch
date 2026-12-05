@@ -367,6 +367,9 @@ describe("init", () => {
         "output"). To compile an example using the package, give the example its own
         elm.json: https://lydell.github.io/elm-watch/v2/link#package-targets
 
+        Other changes in elm-watch 2 might affect you too. Read the migration guide:
+        https://lydell.github.io/elm-watch/v2/link#migrating
+
         Documentation: https://lydell.github.io/elm-watch/v2/link#elm-watch-json
       `);
       expect(first.json).toMatchInlineSnapshot(`
@@ -445,6 +448,9 @@ describe("init", () => {
 
         ⧙(not found)⧘ means that I couldn’t find an elm.json for the target.
         Please update "elmJson" yourself!
+
+        Other changes in elm-watch 2 might affect you too. Read the migration guide:
+        https://lydell.github.io/elm-watch/v2/link#migrating
 
         Documentation: https://lydell.github.io/elm-watch/v2/link#elm-watch-json
       `);

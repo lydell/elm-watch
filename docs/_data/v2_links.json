@@ -9,5 +9,8 @@
   "index-html": "server/#indexhtml",
   "allowed-hosts": "server/#allowed-hosts",
   "network-exposure": "network/",
-  "https": "https/"
+  "https": "https/",
+  "migrating": "migrating/",
+  "migrating-targets": "migrating/#targets",
+  "migrating-postprocess": "migrating/#postprocess"
 }

@@ -155,7 +155,8 @@ const TargetWithMigrationHint: Codec.Codec<Target> = {
             message: `Targets now need "type" and "elmJson" fields, for example:
 "type": "application",
 "elmJson": "elm.json",
-Run \`elm-watch init\` to add them automatically.`,
+Run \`elm-watch init\` to add them automatically.
+Learn more: ${docsLink("migrating-targets")}`,
             got: value,
             path: [],
           },
@@ -211,7 +212,7 @@ Instead, create a JavaScript file that imports elm-watch and calls \`elmWatch()\
 with your targets, and give each target a \`postprocess\` function.
 Run \`elm-watch init --javascript\` to create such a file from your
 elm-watch.json.
-Learn more: ${docsLink("postprocess")}`,
+Learn more: ${docsLink("migrating-postprocess")}`,
       got: value,
       path: [],
     },

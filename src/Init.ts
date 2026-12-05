@@ -241,6 +241,9 @@ ${upgradedTargets
     }
   })
   .join("\n")}${notFoundNote}${packageNote}
+
+Other changes in elm-watch 2 might affect you too. Read the migration guide:
+${docsLink("migrating")}
   `.trim();
 }
 
