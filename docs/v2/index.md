@@ -41,3 +41,4 @@ npx elm-watch hot
 - [Use the Lamdera compiler](./elm-watch.json/#lamdera-compiler)
 - [Run Elm in Node.js or a Web Worker](./workers/)
 - [Understand why elm-watch works the way it does](./why-elm-watch/)
+- [Upgrade from elm-watch 1](./migrating/)
