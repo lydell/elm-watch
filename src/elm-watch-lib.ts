@@ -7,6 +7,7 @@
 // If you use `elm-watch-lib` in a project not listed above, please let me know!
 
 import type { Env } from "./Env.ts";
+import * as Inject from "./Inject.ts";
 import { mapNonEmptyArray, type NonEmptyArray } from "./NonEmptyArray.ts";
 import { make, type RunElmMakeResult } from "./SpawnElm.ts";
 import {
@@ -18,7 +19,11 @@ import {
 
 export { readSourceDirectories } from "./ElmJson.ts";
 export { walkImports } from "./ImportWalker.ts";
-export { inject } from "./Inject.ts";
+
+// Without a target name: Hot reloads share the scheduler by exported module names instead.
+export function inject(compilationMode: CompilationMode, code: string): string {
+  return Inject.inject(compilationMode, code);
+}
 
 export function elmMake({
   compiler = "elm",

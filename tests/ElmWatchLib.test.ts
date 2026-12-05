@@ -4,7 +4,6 @@ import * as path from "path";
 import { afterEach, expect, test } from "vitest";
 
 import { elmMake, inject } from "../src/elm-watch-lib.ts";
-import { markAsTargetName } from "../src/Types.ts";
 import { copyFixture } from "./FixtureCopies.ts";
 import { TEST_ENV, waitOneFrame } from "./Helpers.ts";
 
@@ -23,6 +22,12 @@ type Scope = {
     };
   };
 };
+
+function schedulers(): Record<string, unknown> {
+  return (globalThis as Record<string, unknown>)[
+    "__ELM_WATCH_SCHEDULERS"
+  ] as Record<string, unknown>;
+}
 
 afterEach(() => {
   delete (globalThis as Record<string, unknown>)["__ELM_WATCH_SCHEDULERS"];
@@ -48,11 +53,7 @@ test("hot reloading without the client uses the original scheduler queue", async
     });
     const result = await promise;
     expect(result.tag).toBe("Success");
-    const code = inject(
-      "standard",
-      fs.readFileSync(outputPath, "utf8"),
-      markAsTargetName("AddSubscription"),
-    );
+    const code = inject("standard", fs.readFileSync(outputPath, "utf8"));
     // Each script is evaluated into a new scope, like Elm’s `(this)` would be.
     const scope: Record<string, unknown> = {};
     // oxlint-disable-next-line typescript/no-implied-eval
@@ -105,4 +106,45 @@ test("hot reloading without the client uses the original scheduler queue", async
   );
   await hotReload(app);
   expect(await click()).toBe("<main>18</main>");
+
+  // Without a target name, the exported module names are used as key.
+  expect(Object.keys(schedulers())).toStrictEqual(["AddSubscription1"]);
+});
+
+test("separately compiled files get separate scheduler queues", async () => {
+  (globalThis as Record<string, unknown>)["__ELM_WATCH_SCHEDULERS"] =
+    Object.create(null);
+  const dir = copyFixture("hot", "hot-reload");
+
+  const compileAndRun = async (inputs: Array<string>): Promise<void> => {
+    const outputPath = path.join(dir, "build", "main.js");
+    const { promise } = elmMake({
+      elmJsonPath: path.join(dir, "elm.json"),
+      compilationMode: "standard",
+      inputs: inputs.map((input) => path.join(dir, "src", input)) as [
+        string,
+        ...Array<string>,
+      ],
+      outputPath,
+      env: { ...process.env, ...TEST_ENV },
+    });
+    const result = await promise;
+    expect(result.tag).toBe("Success");
+    // oxlint-disable-next-line typescript/no-implied-eval
+    new Function(inject("standard", fs.readFileSync(outputPath, "utf8"))).call(
+      {},
+    );
+  };
+
+  await compileAndRun(["AddSubscription1.elm"]);
+  await compileAndRun(["AddPortUsedInUpdate1.elm"]);
+  await compileAndRun(["AddPortUsedInUpdate1.elm", "AddSubscription1.elm"]);
+
+  const enqueues = schedulers();
+  expect(Object.keys(enqueues)).toStrictEqual([
+    "AddSubscription1",
+    "AddPortUsedInUpdate1",
+    "AddPortUsedInUpdate1 AddSubscription1",
+  ]);
+  expect(new Set(Object.values(enqueues)).size).toBe(3);
 });

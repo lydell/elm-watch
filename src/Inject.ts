@@ -357,7 +357,9 @@ var _VirtualDom_init = F4(function(virtualNode, flagDecoder, debugMetadata, args
   // first hot reload stopped working after the second hot reload. This is done here rather than in
   // elm-watch’s client, so that it also works for other tools using `inject` from elm-watch-lib
   // (such as vite-plugin-elm-watch), which do hot reloading without the client. The first script
-  // evaluated for a target name is the original one. (`Html` programs have no scheduler.)
+  // evaluated for a target name is the original one. Other tools don’t pass a target name, so we use
+  // the exported module names instead: They stay the same across hot reloads of a compiled file, and
+  // differ between files compiled with the same elm.json. (`Html` programs have no scheduler.)
   _Platform_export: `
 function _Platform_export(exports)
 {
@@ -367,10 +369,11 @@ function _Platform_export(exports)
 		schedulers = Object.create(null);
 		Object.defineProperty(globalThis, '__ELM_WATCH_SCHEDULERS', { value: schedulers });
 	}
-	if (typeof schedulers[_elmWatchTargetName] === 'function') {
-		_Scheduler_enqueue = schedulers[_elmWatchTargetName];
+	var schedulerKey = _elmWatchTargetName === null ? _elmWatchExportedModuleNames(exports) : _elmWatchTargetName;
+	if (typeof schedulers[schedulerKey] === 'function') {
+		_Scheduler_enqueue = schedulers[schedulerKey];
 	} else if (typeof _Scheduler_enqueue === 'function') {
-		schedulers[_elmWatchTargetName] = _Scheduler_enqueue;
+		schedulers[schedulerKey] = _Scheduler_enqueue;
 	}
 
 	// added by elm-watch
@@ -386,6 +389,25 @@ function _Platform_export(exports)
 	scope['Elm']
 		? _Platform_mergeExportsDebug('Elm', scope['Elm'], exports) // Always calls the debug version with elm-watch (the only difference is an error message).
 		: scope['Elm'] = exports;
+}
+
+// added by elm-watch
+// For example "Main", or "Components.Counter Main" for \`elm make src/Components/Counter.elm src/Main.elm\`.
+function _elmWatchExportedModuleNames(exports)
+{
+	var names = [];
+	function walk(obj, prefix)
+	{
+		for (var key in obj) {
+			if (key === 'init') {
+				names.push(prefix);
+			} else {
+				walk(obj[key], prefix === '' ? key : prefix + '.' + key);
+			}
+		}
+	}
+	walk(exports, '');
+	return names.sort().join(' ');
 }
 				`.trim(),
 
@@ -815,7 +837,7 @@ export function inject(
 ): string {
   // Set in the replacements rather than with a separate pass over all of `code`.
   const targetDeclarations = `
-var _elmWatchTargetName = ${Codec.JSON.stringify(Codec.string, targetName ?? "")};
+var _elmWatchTargetName = ${targetName === undefined ? "null" : Codec.JSON.stringify(Codec.string, targetName)};
 
 // The hooks of this target in elm-watch’s client, if it is running. See
 // \`TargetHooks\` in client.ts.
