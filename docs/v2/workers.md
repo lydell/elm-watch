@@ -1,7 +1,7 @@
 ---
 title: Workers and Node.js
 parent: Guides
-nav_order: 8
+nav_order: 7
 ---
 
 # Workers and Node.js

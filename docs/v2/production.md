@@ -1,7 +1,7 @@
 ---
 title: Building for production
 parent: Guides
-nav_order: 4
+nav_order: 3
 ---
 
 # Building for production

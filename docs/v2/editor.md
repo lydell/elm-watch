@@ -1,7 +1,7 @@
 ---
 title: Opening errors in your editor
 parent: Guides
-nav_order: 5
+nav_order: 4
 ---
 
 <!-- prettier-ignore-start -->
