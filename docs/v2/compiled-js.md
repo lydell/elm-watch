@@ -14,14 +14,14 @@ nav_order: 1
 
 <!-- prettier-ignore-end -->
 
-elm-watch compiles your Elm code to a JS file, just like `elm make src/Main.elm --output build/main.js`. This page is about how to use that file. It works the same with elm-watch and with plain `elm make`.
+elm-watch compiles your Elm code to a JS file, just like `elm make src/Main.elm --output build/Main.js`. This page is about how to use that file. It works the same with elm-watch and with plain `elm make`.
 
 ## In the browser
 
 Load the file with a plain `<script>` tag:
 
 ```html
-<script src="/build/main.js"></script>
+<script src="/build/Main.js"></script>
 ```
 
 It creates a global variable called `Elm`, with your apps in it:
@@ -41,7 +41,7 @@ If your Elm module is called `Main`, start it with `Elm.Main.init()`. If the mod
 - `flags`: If your program takes flags (the first parameter of your Elm `init` function), pass them here.
 - `node`: The DOM node that Elm takes over, for programs that need one.
 
-Leave out properties that your program doesn’t need – or the whole object, if it needs neither:
+Leave out properties that your program doesn’t need – or the whole object, if it needs neither. (`Html` means a `main` that is just `Html`, without `Browser`.)
 
 | Program               | `flags`  | `node`                   |
 | --------------------- | -------- | ------------------------ |
@@ -58,8 +58,23 @@ Elm might replace the node you pass with a new one, for example if you passed a 
 
 `init` returns an object, usually called `app`. If you define ports – _and use them_ – they are available at `app.ports`:
 
-- For `port sendMessage : String -> Cmd msg`: `app.ports.sendMessage.subscribe((message) => { console.log(message); })`. There’s also `unsubscribe`, which takes the same function.
-- For `port messageReceiver : (String -> msg) -> Sub msg`: `app.ports.messageReceiver.send("hello")`.
+```elm
+port sendMessage : String -> Cmd msg
+
+port messageReceiver : (String -> msg) -> Sub msg
+```
+
+```js
+// Elm to JS:
+app.ports.sendMessage.subscribe((message) => {
+  console.log(message);
+});
+
+// JS to Elm:
+app.ports.messageReceiver.send("hello");
+```
+
+There’s also `unsubscribe`, which takes the same function as `subscribe`.
 
 If your program doesn’t use any ports, `app.ports` doesn’t exist at all. If a port is unexpectedly missing, double check that it is actually used – all the way from where you call it, until its return value reaches `main`.
 

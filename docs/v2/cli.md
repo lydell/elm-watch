@@ -28,7 +28,7 @@ Only targets that are open in a browser are compiled. The rest are only type che
 
 There are no `--debug` and `--optimize` flags: Switch compilation mode per target in the [browser UI](../ui/#the-browser-ui) instead.
 
-Stop it with ctrl+c.
+It restarts itself when `elm-watch.json` changes. Stop it with ctrl+c.
 
 ## elm-watch make
 
@@ -61,7 +61,3 @@ elm-watch editor
 ```
 
 Helps you set up the `ELM_WATCH_OPEN_EDITOR` environment variable. See [Opening errors in your editor](../editor/#elm_watch_open_editor).
-
-## When elm-watch.json changes
-
-`elm-watch hot` restarts itself when `elm-watch.json` changes. Changes to `elm.json` files are picked up too.

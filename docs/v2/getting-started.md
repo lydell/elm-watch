@@ -51,11 +51,11 @@ That creates an [elm-watch.json](../elm-watch.json/) file. It looks for Elm file
 
 A target is like one `elm make src/Main.elm --output build/Main.js` command. Adjust the outputs to where you want them.
 
-Then add `"serve": "."` next to `"targets"`. That lets elm-watch’s [dev server](../server/) serve the files in your project, such as the HTML file in the next step. (If you already serve your files some other way, you can skip this.)
+Then add `"serve": "."` next to `"targets"`. That lets elm-watch’s [dev server](../server/) serve the files in your project folder: The HTML file in the next step at `/index.html`, and the compiled JS at `/build/Main.js`. (If you already serve your files some other way, you can skip this.)
 
 ## 3. Create an HTML file
 
-elm-watch turns your Elm files into JS files – nothing more. Just like `elm make src/Main.elm --output build/Main.js`. You are in charge of the HTML file that loads the JS and starts your app.
+elm-watch turns your Elm files into JS files, just like `elm make src/Main.elm --output build/Main.js` – nothing more. You are in charge of the HTML file that loads the JS and starts your app.
 
 Create `index.html`:
 
@@ -88,6 +88,8 @@ npx elm-watch hot
 ```
 
 Open the link that elm-watch prints. You should see your app, and a ✅ in the bottom-left corner: That’s elm-watch’s [browser UI](../ui/). Edit an Elm file, and see the change [hot reload](../hot-reloading/).
+
+Until you open the page, elm-watch only type checks your code. It compiles the JS once a page needs it – that’s what makes elm-watch fast with many apps.
 
 ## 5. Build for production
 

@@ -29,7 +29,7 @@ It’s not for production use. Deploy your files with any static file server.
 - Serves the files in the directory.
 - Serves the closest [index.html](#indexhtml) if the URL doesn’t point to a file – for `Browser.application`.
 - Waits for Elm outputs to be compiled – see [Serving Elm outputs](#serving-elm-outputs).
-- Hot reloads CSS: When `.css` files in the directory change, elm-watch reloads them in the browser.
+- Hot reloads `.css` files in the browser when they change.
 - Lets you [react to other changed files](#reacting-to-changed-files).
 - Responds with an empty 204 (No Content) to `/favicon.ico` if there is no such file.
 - Supports range requests (for `<video>`, for example).
@@ -82,7 +82,7 @@ The files must be called exactly `index.html`.
 
 As you can see with the typo, this means that you never get 404s. Instead, you get HTML. To help you notice, elm-watch adds these response headers (and an HTML comment at the top of the served HTML with the same information):
 
-- `elm-watch-404: /Users/you/project/public/mani.js` – the file that couldn’t be found. (It is also sent for directories – such as `/` – since elm-watch only serves files.)
+- `elm-watch-404: /Users/you/project/public/mani.js` – the file that couldn’t be found.
 - `elm-watch-index-html: /Users/you/project/public/index.html` – the file that was served instead.
 - `elm-watch-learn-more: https://lydell.github.io/elm-watch/v2/link#index-html` – a link to this section.
 
@@ -123,6 +123,8 @@ Be careful when exposing elm-watch on public Wi-Fi: Anyone on the same network c
 
 ### Allowed hosts
 
+You usually don’t need to do anything here: elm-watch tells you which host to add if it rejects a request.
+
 elm-watch’s server only accepts requests for certain hosts. This protects against two kinds of attacks from web sites you visit:
 
 - [DNS rebinding]: A malicious web site can make its own domain point to `127.0.0.1`, and then read files from elm-watch’s server as if they were its own. elm-watch rejects such requests by checking the `Host` header.
@@ -147,7 +149,5 @@ Only exact host names are supported – no wildcards like `*.example.com`. A wil
 If a request is rejected, elm-watch tells you which host to add: Rejected HTTP requests get an error page, and rejected WebSocket connections are logged in the terminal.
 
 Pages opened via `file://` can’t connect to elm-watch’s WebSocket. Browsers send `Origin: null` for them, but also for sandboxed iframes, which any web site can create. elm-watch can’t tell them apart, so it rejects them all. Open your page via `http://` instead.
-
-Note: `*.local` names are resolved on the local network, so someone on the same network could make a `.local` name point to your computer. That is only a concern if you visit a `.local` web site that they control.
 
 [dns rebinding]: https://en.wikipedia.org/wiki/DNS_rebinding

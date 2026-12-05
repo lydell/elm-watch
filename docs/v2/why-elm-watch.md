@@ -20,24 +20,23 @@ And remember trying out Elm with `elm reactor`? Easy to get started with, but yo
 
 ## What elm-watch cares about
 
-- Speed. elm-watch does as little as possible besides running `elm make` for you. Doing less work is always faster.
-- [Hot reloading](../hot-reloading/) you can trust. The goal is to never leave you wondering if it worked.
-- Elm’s lovely, colorful error messages – kept intact, and shown [one at a time](../ui/#one-error-at-a-time), in the terminal and in the browser.
-- No extra cache. Elm already has one – `elm-stuff/` – and it’s all you need. (elm-watch even repairs `elm-stuff/` if `elm` gets interrupted at the wrong moment.)
-- Taking advantage of Elm. For example, `elm make --output /dev/null` type checks without generating JS, which elm-watch uses for apps you’re not currently looking at.
-- Scaling to many apps. Only the apps open in a browser are compiled – most recently used first. The rest are only type checked.
-- Being hackable – just enough. Need to adjust Elm’s output? That’s a [`String -> String` function](../postprocess/) away. Need more from the dev server? [Wrap it](../javascript-api/#custom-server) with a few lines of plain Node.js.
-- Stability. elm-watch has an extensive test suite, covering both the CLI and hot reloading in the browser.
+- elm-watch does as little as possible besides running `elm make` for you. Doing less work is always faster.
+- [Hot reloading](../hot-reloading/) should never leave you wondering if it worked.
+- Elm’s lovely, colorful error messages are kept intact, and shown [one at a time](../ui/#one-error-at-a-time), in the terminal and in the browser.
+- There’s no extra cache. Elm already has one – `elm-stuff/` – and it’s all you need. (elm-watch even repairs `elm-stuff/` if `elm` gets interrupted at the wrong moment.)
+- Many apps stay fast, since only the apps open in a browser are compiled – most recently used first. The rest are only type checked with `elm make --output /dev/null`, which skips generating JS.
+- When you need to adjust Elm’s output, that’s a [`String -> String` function](../postprocess/) away. When you need more from the dev server, [wrap it](../javascript-api/#custom-server) with a few lines of plain Node.js.
+- An extensive test suite covers both the CLI and hot reloading in the browser.
 
 ## Compared to a simple file watcher
 
 You could use any file watcher to run `elm make src/Main.elm --output build/main.js` when `.elm` files change. Can’t get much simpler, right? Here’s what elm-watch adds:
 
-- Timing control. What happens when files change faster than `elm make` runs – like when you save a lot, refactor across files or switch git branches? The `elm make` calls might queue up and take a lot of extra time, or events might be dropped so you end up with outdated errors. elm-watch waits a few milliseconds after each change to let things settle, and if more files change while compiling, it runs _one_ new compilation.
-- Multiple apps. When your project grows from `src/Main.elm` to also `src/Admin.elm`, a simple watcher command gets wasteful: Changing `src/AdminHelpers.elm` recompiles `src/Main.elm` too. elm-watch parses the `import`s of your Elm files to know which files affect which targets, and only recompiles what’s needed – the app you used most recently first.
-- No duplicate errors. Running several `elm make` in a row shows the same error in shared code over and over. elm-watch shows each error once.
-- One config for watching and building. Your targets are defined in one place, used for both `elm-watch hot` and `elm-watch make`.
-- Hot reloading and the browser UI – including switching to the Elm debugger with a click, instead of restarting with a flag.
+- What happens when files change faster than `elm make` runs – like when you save a lot, refactor across files or switch git branches? The `elm make` calls might queue up and take a lot of extra time, or events might be dropped so you end up with outdated errors. elm-watch waits a few milliseconds after each change to let things settle, and if more files change while compiling, it runs _one_ new compilation.
+- When your project grows from `src/Main.elm` to also `src/Admin.elm`, a simple watcher command gets wasteful: Changing `src/AdminHelpers.elm` recompiles `src/Main.elm` too. elm-watch parses the `import`s of your Elm files to know which files affect which targets, and only recompiles what’s needed – the app you used most recently first.
+- Running several `elm make` in a row shows the same error in shared code over and over. elm-watch shows each error once.
+- Your targets are defined in one place, used both for watching (`elm-watch hot`) and for building (`elm-watch make`).
+- You get hot reloading and the browser UI – including switching to the Elm debugger with a click, instead of restarting with a flag.
 
 ## Compared to build tools with Elm plugins
 

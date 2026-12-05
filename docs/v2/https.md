@@ -60,9 +60,9 @@ If you already serve your page with your own HTTPS server (or a tunnel), proxy e
 
 The host of `"webSocketUrl"` is automatically [allowed](../server/#allowed-hosts). If your page is served on another host, add it to `"allowedHosts"` too.
 
-## Self-signed certificates
+## Certificates
 
-Browsers don’t trust self-signed certificates, so you need to click past a warning the first time. With Option 2, if the WebSocket is on another port than the page, you also need to visit that port once (like `https://localhost:12345`) and accept the certificate there – otherwise the WebSocket silently fails to connect in Firefox and Safari. A certificate that browsers trust, like one from [mkcert], avoids all that.
+How you get a certificate is up to you. Browsers warn about self-signed certificates, so you need to click past a warning the first time. [mkcert] creates certificates that your browsers trust, which avoids that.
 
 [https example]: https://github.com/lydell/elm-watch/tree/main/examples/https#readme
 [mkcert]: https://github.com/FiloSottile/mkcert

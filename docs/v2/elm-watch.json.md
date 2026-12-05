@@ -51,10 +51,10 @@ Example:
 | --- | --- | --- | --- |
 | [targets](#targets) | `object` | _Required_ | What to compile. At least one target is required. |
 | serve | `string` | unset | A directory of static files for elm-watch’s [dev server](../server/) to serve. |
-| port | `number` | Same as last time, or an arbitrary available port. | The port for elm-watch’s HTTP and WebSocket server. Only set it if you need the exact same port every time. If you remove `"port"` later, elm-watch goes back to the port it used before. Note that [some ports can’t be used][port-blocking]. |
+| port | `number` | Same as last time, or an arbitrary available port. | The port for elm-watch’s server. elm-watch remembers its port, so only set this if you need a specific one. Note that [some ports can’t be used][port-blocking]. |
 | host | `string` | `"127.0.0.1"` | The host for elm-watch’s server to listen on. Use `"0.0.0.0"` to expose it on the local network. See [Network exposure](../server/#network-exposure). |
 | allowedHosts | `Array<string>` | `[]` | Extra host names that elm-watch’s server accepts requests for. See [Allowed hosts](../server/#allowed-hosts). |
-| webSocketUrl | `string` | `` `ws://${currentHostname}:${port}/elm-watch` `` (sort of) | How the compiled JS connects to elm-watch’s WebSocket, for when it has to go through a proxy (see [HTTPS](../https/)). Must start with `ws:` or `wss:`. |
+| webSocketUrl | `string` | The page’s host name, with elm-watch’s port. | How the compiled JS connects to elm-watch’s WebSocket, for when it has to go through a proxy (see [HTTPS](../https/)). Must start with `ws:` or `wss:`. |
 
 `host`, `allowedHosts` and `webSocketUrl` can also be set with [environment variables](../environment-variables/), which take precedence.
 

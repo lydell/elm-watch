@@ -14,7 +14,7 @@ nav_order: 3
 
 <!-- prettier-ignore-end -->
 
-Instead of `elm-watch.json` and the `elm-watch` command, you can write a small JavaScript file that imports elm-watch and passes all configuration as options. Since it’s just code, you can compute your targets however you want, [postprocess](../postprocess/) Elm’s output, and customize the HTTP server. And there are TypeScript types to help you get it right.
+Instead of `elm-watch.json` and the `elm-watch` command, you can write a small JavaScript file that imports elm-watch and passes all configuration as options. Since it’s just code, you can compute your targets however you want, [postprocess](../postprocess/) Elm’s output, and customize elm-watch’s server. And there are TypeScript types to help you get it right.
 
 For simple projects, [elm-watch.json](../elm-watch.json/) is all you need.
 
@@ -157,7 +157,7 @@ Or one target with many inputs: `inputs: fs.globSync("src/Widgets/*.elm", { cwd:
 
 The glob runs once, when your script starts. If you add or remove matching files, restart your script. The [asset paths example](https://github.com/lydell/elm-watch/tree/main/examples/asset-paths#readme) uses `node --watch-path` to restart automatically when files in a directory change.
 
-## Top-level await
+## Define things above elmWatch()
 
 `await elmWatch(...)` doesn’t finish until elm-watch exits, so the rest of your file hasn’t run yet. That matters for functions you pass to elm-watch, such as postprocess functions: If they use a `const` or `let` variable that is defined _below_ the `elmWatch` call, you get `ReferenceError: Cannot access 'x' before initialization`. So define everything above the `elmWatch` call.
 

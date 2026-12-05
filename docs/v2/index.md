@@ -22,14 +22,13 @@ npx elm-watch hot
 - [Hot reloading](./hot-reloading/) that keeps your model and scroll position. When a change can’t be hot reloaded, elm-watch reloads the page for you and tells you why.
 - Elm’s errors in full color, [one at a time](./ui/#one-error-at-a-time) – in the terminal and in the browser. Click an error location to [open it in your editor](./editor/).
 - A tiny [browser UI](./ui/) that always shows the latest status, and lets you switch to `--debug` or `--optimize` with a click.
-- Many apps without slowdown: Only the apps you have open in the browser are compiled – most recently used first. The rest are only type checked.
+- Only the apps you have open in the browser are compiled – most recently used first – so many apps don’t slow you down. The rest are only type checked.
 - An optional [dev server](./server/) that works for `Browser.application` out of the box.
 - A [JavaScript API](./javascript-api/) for when you outgrow `elm-watch.json`: compute your targets, [postprocess](./postprocess/) Elm’s output, or customize the server.
 
 ## I want to…
 
-- [Load the compiled JS in my HTML](./getting-started/#3-create-an-html-file)
-- [Pass flags and use ports](./compiled-js/)
+- [Load the compiled JS in my HTML, pass flags and use ports](./compiled-js/)
 - [Make a `Browser.application` work](./server/#indexhtml)
 - [Use elm-watch together with Vite or esbuild, or switch from an Elm plugin](./other-tools/)
 - [Build for production](./production/)

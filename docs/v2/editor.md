@@ -18,7 +18,7 @@ Click an error location in the browser’s error overlay – or press Enter, the
 
 There are two ways to set it up:
 
-- [Choose your editor](#choose-your-editor) when elm-watch asks. The easiest.
+- [Choose your editor](#choose-your-editor) when elm-watch asks. If your editor is in the list, that’s all you need to do.
 - [Set `ELM_WATCH_OPEN_EDITOR`](#elm_watch_open_editor) to a URL or a command. Works with any editor, in all your projects.
 
 ## Choose your editor

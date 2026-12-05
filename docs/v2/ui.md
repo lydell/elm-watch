@@ -30,7 +30,7 @@ The browser UI uses these icons:
 
 Pay extra attention to 🚨. It means that your latest changes didn’t compile, so you’re running an older version of your app.
 
-The terminal uses some of the same icons, and a few of its own. `elm-watch --help` lists them, and explains the timings shown after each target.
+The terminal uses some of the same icons, and a few of its own – note that ⛔️ means “skipped” there. `elm-watch --help` lists them, and explains the timings shown after each target.
 
 ## The browser UI
 

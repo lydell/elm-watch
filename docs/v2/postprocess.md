@@ -19,7 +19,29 @@ Postprocessing lets you change Elm’s JS output. It’s for two things:
 - Patching the JS, both during development and in production.
 - Minifying the JS for [production](../production/).
 
-Postprocessing requires the [JavaScript API](../javascript-api/). Each target can have a `postprocess` function, which gets Elm’s JS and returns new JS – essentially a `String -> String` function. For example:
+Postprocessing requires the [JavaScript API](../javascript-api/). Each target can have a `postprocess` function, which gets Elm’s JS and returns new JS – essentially a `String -> String` function:
+
+```js
+// elm-watch.mjs
+import { elmWatch } from "elm-watch";
+
+process.exitCode = await elmWatch({
+  root: import.meta.dirname,
+  runMode: "hot",
+  targets: [
+    {
+      type: "application",
+      name: "Main",
+      elmJson: "elm.json",
+      inputs: ["src/Main.elm"],
+      output: "build/main.js",
+      postprocess: (code) => code.replace(/'apple'/g, "'banana'"),
+    },
+  ],
+});
+```
+
+Here’s a bigger example, which patches the code in all modes, minifies it in optimize mode, and uses the same function for two targets:
 
 ```js
 // elm-watch.mjs

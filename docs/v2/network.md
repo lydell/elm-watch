@@ -38,9 +38,10 @@ Without that, elm-watch rejects the requests – see [Allowed hosts](../server/#
 
 ## Tunnels
 
-Tunnels like ngrok give you a public HTTPS URL that forwards to your computer. Two things are needed:
+Tunnels like ngrok give you a public HTTPS URL that forwards to your computer. The page is then served on `https://my-name.ngrok.dev`, but the compiled JS would try to connect to elm-watch’s WebSocket on elm-watch’s port. Tell it to connect through the tunnel instead:
 
-- The page is served on `https://my-name.ngrok.dev`, but elm-watch’s WebSocket is on another port. Tell the compiled JS to connect through the tunnel instead, by setting `ELM_WATCH_WEBSOCKET_URL` to `wss://my-name.ngrok.dev/elm-watch`.
-- The tunnel host must be allowed. The host of `ELM_WATCH_WEBSOCKET_URL` is allowed automatically. Otherwise, use `ELM_WATCH_ALLOWED_HOSTS=my-name.ngrok.dev`.
+```
+ELM_WATCH_WEBSOCKET_URL=wss://my-name.ngrok.dev/elm-watch elm-watch hot
+```
 
-Environment variables work well for tunnels, since the host is often different for different people. See also [HTTPS](../https/).
+That’s all – the host of `ELM_WATCH_WEBSOCKET_URL` is [allowed](../server/#allowed-hosts) automatically. An environment variable works well for this, since the tunnel host is often different for different people.
