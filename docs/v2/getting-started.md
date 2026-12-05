@@ -75,7 +75,7 @@ Create `index.html`:
 
 That’s for `Browser.sandbox` and `Browser.element`. For `Browser.document` and `Browser.application`, remove the `<div>` and call `Elm.Main.init()` without arguments – they take over the whole page.
 
-Load the compiled JS with a plain `<script>` tag – not `type="module"`, and not `import`. It creates a global `Elm` object with your apps in it. See [window.Elm](../window.Elm/) for why.
+Load the compiled JS with a plain `<script>` tag – not `type="module"`, and not `import`. It creates a global `Elm` object with your apps in it. See [Loading the compiled JS](../compiled-js/) for more.
 
 Start the URL with a `/` (`/build/Main.js`, not `build/Main.js`), so that it works on any page of a `Browser.application`.
 

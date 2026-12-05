@@ -1,0 +1,67 @@
+---
+title: CLI
+parent: Reference
+nav_order: 1
+---
+
+<!-- prettier-ignore-start -->
+
+# CLI
+{: .no_toc }
+
+1. TOC
+{:toc}
+
+<!-- prettier-ignore-end -->
+
+The `elm-watch` command uses the closest [elm-watch.json](../elm-watch.json/) up the directory tree. Run `elm-watch --help` for a summary.
+
+## elm-watch hot
+
+```
+elm-watch hot [target names...]
+```
+
+Compiles your targets, and recompiles whenever your Elm files change. The compiled JS gets extra code for [hot reloading](../hot-reloading/) and the [browser UI](../ui/), and connects to elm-watch via WebSocket.
+
+Only targets that are open in a browser are compiled. The rest are only type checked, which is faster. The most recently used target is compiled first.
+
+There are no `--debug` and `--optimize` flags: Switch compilation mode per target in the [browser UI](../ui/#the-browser-ui) instead.
+
+Stop it with ctrl+c.
+
+## elm-watch make
+
+```
+elm-watch make [--debug|--optimize] [target names...]
+```
+
+Compiles all targets once, and exits. The output is exactly what `elm make` produces (unless you [postprocess](../postprocess/) it) – no hot reloading code. Use `elm-watch make --optimize` for production.
+
+The exit code is 1 if there are any errors.
+
+## Target names
+
+By default, all targets are compiled. Pass target names to only compile some. Names are matched by substring: `elm-watch hot app 🇸🇪` compiles only targets whose names contain “app” or “🇸🇪”.
+
+## elm-watch init
+
+```
+elm-watch init [--javascript|--typescript]
+```
+
+Creates an `elm-watch.json` in the current directory, with a target for each Elm file with `main` in the `"source-directories"` of your `elm.json`. In an Elm package, it creates a [package target](../elm-watch.json/#package-targets) instead.
+
+With `--javascript` or `--typescript`, it creates `elm-watch.mjs` or `elm-watch.mts` instead, for using the [JavaScript API](../javascript-api/). If you already have an `elm-watch.json`, it is converted to the new file (and `elm-watch.json` is removed).
+
+## elm-watch editor
+
+```
+elm-watch editor
+```
+
+Helps you set up the `ELM_WATCH_OPEN_EDITOR` environment variable. See [Opening errors in your editor](../editor/#elm_watch_open_editor).
+
+## When elm-watch.json changes
+
+`elm-watch hot` restarts itself when `elm-watch.json` changes. Changes to `elm.json` files are picked up too.

@@ -5,7 +5,7 @@ import "./style.css";
 const confetti = new JSConfetti();
 
 // The compiled Elm code is loaded in a separate script tag, which creates
-// `window.Elm`. See: https://lydell.github.io/elm-watch/v2/window.Elm/
+// `window.Elm`. See: https://lydell.github.io/elm-watch/v2/compiled-js/#scripts-not-modules
 const app = window.Elm.Main.init({ node: document.getElementById("root") });
 
 app.ports.celebrate.subscribe((count) => {

@@ -29,13 +29,13 @@ npx elm-watch hot
 ## I want to…
 
 - [Load the compiled JS in my HTML](./getting-started/#create-an-html-file)
-- [Use `window.Elm`, or `import` my Elm code](./window.Elm/)
+- [Pass flags and use ports](./compiled-js/)
 - [Make a `Browser.application` work](./server/#indexhtml)
 - [Use elm-watch together with Vite or esbuild](https://github.com/lydell/elm-watch/tree/main/examples#readme)
 - [Build for production](https://github.com/lydell/elm-watch/tree/main/examples/production#readme)
 - [Open errors in my editor](./editor/)
 - [Test on my phone](./server/#network-exposure)
-- [Proxy API requests to my backend](./server/#custom-server)
+- [Proxy API requests to my backend](./javascript-api/#custom-server)
 - [Use HTTPS](./https/)
 - [Minify or patch Elm’s output](./postprocess/)
 - [Develop an Elm package](./elm-watch.json/#package-targets)

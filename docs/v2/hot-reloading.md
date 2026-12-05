@@ -52,7 +52,7 @@ In case you’re wondering, elm-watch has its own hot reloading implementation, 
 
 elm-watch’s hot reloading works by injecting an extra little program into your built JavaScript files (when running `elm-watch hot` only, not `elm-watch make`). It renders the browser UI (bottom-left by default), and connects to elm-watch’s WebSocket server. You’re not supposed to really notice or have to think about any of that, but it can help to know how the “magic” works when debugging things. Or just for fun.
 
-When hot reloading, elm-watch evaluates the new code as a plain script if possible, and as a module only when it has to (see [window.Elm](../window.Elm/) for why that matters).
+When hot reloading, elm-watch evaluates the new code as a plain script if possible, and as a module only when it has to (see [window.Elm](../compiled-js/#scripts-not-modules) for why that matters).
 
 [elm-hot]: https://github.com/klazuka/elm-hot
 [lydell/browser]: https://github.com/lydell/browser/tree/hot-reload-stop

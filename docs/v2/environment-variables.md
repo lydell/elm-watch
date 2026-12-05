@@ -1,0 +1,28 @@
+---
+title: Environment variables
+parent: Reference
+nav_order: 4
+---
+
+# Environment variables
+
+Environment variables are each developer’s own settings, so they take precedence over [elm-watch.json](../elm-watch.json/) and the [JavaScript API](../javascript-api/) options. An empty environment variable counts as unset, so `ELM_WATCH_HOST= elm-watch hot` ignores an `ELM_WATCH_HOST` set in your shell.
+
+| Environment variable | Description |
+| --- | --- |
+| `ELM_WATCH_OPEN_EDITOR` | A URL or a command for opening error locations in your editor. See [Opening errors in your editor](../editor/#elm_watch_open_editor). |
+| `ELM_WATCH_HOST` | Overrides `host`. Set it to `0.0.0.0` to expose elm-watch on the local network. See [Network exposure](../server/#network-exposure). |
+| `ELM_WATCH_ALLOWED_HOSTS` | Comma separated hosts, added to `allowedHosts`. Invalid hosts are ignored. See [Allowed hosts](../server/#allowed-hosts). |
+| `ELM_WATCH_WEBSOCKET_URL` | Overrides `webSocketUrl`. Ignored if invalid. |
+| `NO_COLOR` | Disables colored output in the terminal. |
+
+With the JavaScript API, environment variables are read from the `env` option, which defaults to `process.env`. To ignore one, leave it out:
+
+```js
+const { ELM_WATCH_HOST, ...env } = process.env;
+
+process.exitCode = await elmWatch({
+  // ...
+  env,
+});
+```
