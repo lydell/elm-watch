@@ -156,7 +156,7 @@ Type definition: `import type { Options } from "elm-watch"`.
 | --- | --- | --- | --- |
 | root | `string` | _Required_ | Absolute path. Relative paths in the other options are resolved from here, and elm-watch keeps its state in `elm-stuff/elm-watch/` inside it. Usually `import.meta.dirname`. |
 | runMode | `"hot" \| "make"` | _Required_ | Like `elm-watch hot` and `elm-watch make`. |
-| compilationMode | `"standard" \| "debug" \| "optimize"` | `"standard"` | In `"make"` mode: The compilation mode for all targets. In `"hot"` mode: The compilation mode for targets you haven’t switched to another mode in the [browser UI](../browser-ui/). |
+| compilationMode | `"standard" \| "debug" \| "optimize"` | `"standard"` | In `"make"` mode: The compilation mode for all targets. In `"hot"` mode: The compilation mode for targets you haven’t switched to another mode in the [browser UI](../ui/). |
 | targets | `Array<Target>` | _Required_ | What to compile. At least one target is required. See below. |
 | port | `number` | An arbitrary available port. Tries to re-use the same port as last time. | Like `"port"` in [elm-watch.json](../elm-watch.json/). Handy for setting the port only for some runs, like `port: process.env.TUNNEL === "1" ? 443 : undefined` – later runs without `port` don’t reuse it. |
 | host | `string` | `"127.0.0.1"` | The host for the server to listen on, as in Node.js’ `server.listen(port, host)`. Use `"0.0.0.0"` to expose the server on the local network. Like `"host"` in elm-watch.json. See [Network exposure](../server/#network-exposure). The `ELM_WATCH_HOST` environment variable takes precedence. |
@@ -194,7 +194,7 @@ The elm-watch [environment variables](../elm-watch.json/#environment-variables) 
 
 - `ELM_WATCH_HOST` and `ELM_WATCH_WEBSOCKET_URL` take precedence over the `host` and `webSocketUrl` options.
 - `ELM_WATCH_ALLOWED_HOSTS` adds to the `allowedHosts` option.
-- `ELM_WATCH_OPEN_EDITOR` sets up [clickable error locations](../browser-ui/#clickable-error-locations).
+- `ELM_WATCH_OPEN_EDITOR` sets up [clickable error locations](../editor/).
 
 The environment variables are each developer’s own settings, which is why they take precedence. They are read from the `env` option (which defaults to `process.env`). If you don’t want them to have an effect, remove them from `env`:
 
@@ -258,7 +258,7 @@ The glob runs once, when your script starts. If you add or remove files matching
 
 ## Showing errors from other tools
 
-elm-watch owns the terminal: It clears the screen and moves the cursor around to update its output. So if you run other tools in the same script – like esbuild, or some code generation – they can’t print their errors to the terminal without messing things up. Instead, pass the errors to elm-watch, which shows them just like Elm’s errors: In the terminal (with [one error at a time](../browser-ui/#one-error-at-a-time)), and in the browser.
+elm-watch owns the terminal: It clears the screen and moves the cursor around to update its output. So if you run other tools in the same script – like esbuild, or some code generation – they can’t print their errors to the terminal without messing things up. Instead, pass the errors to elm-watch, which shows them just like Elm’s errors: In the terminal (with [one error at a time](../ui/#one-error-at-a-time)), and in the browser.
 
 ```js
 import { createErrorReporter, elmWatch } from "elm-watch";
@@ -286,7 +286,7 @@ process.exitCode = await elmWatch({
 - `errors.set(source, errors)` replaces all errors of `source`. An empty array clears them. You can call it both before and while elm-watch runs.
 - `source` is used as the title of the errors (`── CODEGEN ───`), and is listed together with the targets. It must be a non-empty, single line string, and can’t be the same as a target name. `errors.set` throws a `TypeError` for invalid arguments.
 - `message` is shown as-is. It can contain colors (ANSI escape codes), which are shown in the browser too, using the colors of your terminal (like for Elm’s errors). Other escape codes, like moving the cursor, are removed.
-- `location` is optional. `file` is relative to `root` (or absolute), and `line` and `column` (both optional) start at 1. Extra fields on the errors are allowed, so you can pass objects from other tools (such as esbuild’s messages) as-is, as long as they have `message` and possibly `location`. With a location, you can open the error in your editor from the terminal and the browser (see [Clickable error locations](../browser-ui/#clickable-error-locations)).
+- `location` is optional. `file` is relative to `root` (or absolute), and `line` and `column` (both optional) start at 1. Extra fields on the errors are allowed, so you can pass objects from other tools (such as esbuild’s messages) as-is, as long as they have `message` and possibly `location`. With a location, you can open the error in your editor from the terminal and the browser (see [Clickable error locations](../editor/)).
 - In `"make"` mode, any errors when elm-watch is done make the exit code 1.
 
 See the [esbuild in-process example](https://github.com/lydell/elm-watch/tree/main/examples/esbuild-in-process#readme) and the [code generation example](https://github.com/lydell/elm-watch/tree/main/examples/code-generation#readme).

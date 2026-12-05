@@ -87,7 +87,7 @@ Some settings can also be set with environment variables. They are each develope
 | `ELM_WATCH_HOST` | Overrides `"host"`. |
 | `ELM_WATCH_WEBSOCKET_URL` | Overrides `"webSocketUrl"`. Ignored if invalid. |
 | `ELM_WATCH_ALLOWED_HOSTS` | Comma separated hosts, combined with `"allowedHosts"`. Invalid hosts are ignored. |
-| `ELM_WATCH_OPEN_EDITOR` | Only an environment variable. See [Clickable error locations](../browser-ui/#clickable-error-locations). |
+| `ELM_WATCH_OPEN_EDITOR` | Only an environment variable. See [Clickable error locations](../editor/). |
 | `NO_COLOR` | Only an environment variable. Disables colored output in the terminal. |
 
 They work the same way with the [JavaScript API](../javascript-api/#environment-variables).

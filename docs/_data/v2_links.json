@@ -3,7 +3,7 @@
   "javascript-api": "javascript-api/",
   "elm-watch-json": "elm-watch.json/",
   "package-targets": "elm-watch.json/#package-targets",
-  "clickable-error-locations": "browser-ui/#clickable-error-locations",
+  "clickable-error-locations": "editor/",
   "postprocess": "postprocess/",
   "server": "server/",
   "index-html": "server/#indexhtml",

@@ -85,7 +85,7 @@ Start the URL with a `/` (`/build/Main.js`, not `build/Main.js`), so that it wor
 npx elm-watch hot
 ```
 
-Open the link that elm-watch prints. You should see your app, and a ✅ in the bottom-left corner: That’s elm-watch’s [browser UI](../browser-ui/). Edit an Elm file, and see the change [hot reload](../hot-reloading/).
+Open the link that elm-watch prints. You should see your app, and a ✅ in the bottom-left corner: That’s elm-watch’s [browser UI](../ui/). Edit an Elm file, and see the change [hot reload](../hot-reloading/).
 
 ## 5. Build for production
 
@@ -100,6 +100,6 @@ That compiles all targets once, with `--optimize`, and without any hot reloading
 - Need TypeScript, CSS compilation or a bundler too? Run elm-watch alongside another tool – see the [examples with esbuild and Vite](https://github.com/lydell/elm-watch/tree/main/examples#readme).
 - Want to minify the compiled JS, compute your targets, or proxy API requests? Switch to the [JavaScript API](../javascript-api/) with `npx elm-watch init --javascript` (or `--typescript`).
 - Making an Elm package? `elm-watch init` creates a [package target](../elm-watch.json/#package-targets) instead, which type checks your package.
-- Click error locations to [open them in your editor](../browser-ui/#clickable-error-locations).
+- Click error locations to [open them in your editor](../editor/).
 
 [elm-guide-install]: https://guide.elm-lang.org/install/elm.html
