@@ -119,6 +119,14 @@ describe("windowsEscape", () => {
     expect(windowsEscape("Hi %PATH%")).toBe('"Hi "%"PATH"%""');
     expect(windowsEscape("100%")).toBe('"100"%""');
   });
+
+  test("refuses double quotes and newlines, which cannot be escaped", () => {
+    for (const arg of ['a" & calc & "b', "a\nb", "a\rb"]) {
+      expect(() => windowsEscape(arg)).toThrow(
+        "Cannot safely pass an argument containing double quotes or newlines to cmd.exe",
+      );
+    }
+  });
 });
 
 describe("children are killed when exiting", () => {

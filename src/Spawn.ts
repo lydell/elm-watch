@@ -1,8 +1,10 @@
 import * as childProcess from "child_process";
 import * as fs from "fs";
 import * as path from "path";
+import * as Codec from "tiny-decoders";
 
 import type { Env } from "./Env.ts";
+import { toError } from "./Helpers.ts";
 import { IS_WINDOWS } from "./IsWindows.ts";
 import type { AbsolutePath } from "./Types.ts";
 
@@ -175,7 +177,15 @@ export function spawn(command: Command): {
   };
 
   const promise = new Promise<SpawnResult>((resolve) => {
-    const spawned = spawnChild(command);
+    let spawned;
+    try {
+      spawned = spawnChild(command);
+    } catch (error) {
+      // `windowsEscape` throws for arguments it cannot escape.
+      resolve({ tag: "OtherSpawnError", error: toError(error), command });
+      resolveExited();
+      return;
+    }
 
     if (spawned === undefined) {
       resolve({ tag: "CommandNotFoundError", command });
@@ -363,6 +373,14 @@ export function windowsEscape(arg: string): string {
   // child_process.spawn('node -p process.argv "put stuff here"', { shell: true, stdio: 'inherit' })
   // That prints an array of the arguments `node` receives. Check if the last argument
   // contains all the text you wrote within the double quotes unchanged.
+  // A double quote would end the quoting and let cmd.exe interpret the rest
+  // (command injection), and cmd.exe cannot escape newlines at all. So refuse
+  // them, instead of relying on callers never passing them.
+  if (/["\r\n]/.test(arg)) {
+    throw new Error(
+      `Cannot safely pass an argument containing double quotes or newlines to cmd.exe: ${Codec.JSON.stringify(Codec.string, arg)}`,
+    );
+  }
   return `"${arg.replace(/%/g, '"%"')}"`;
 }
 
