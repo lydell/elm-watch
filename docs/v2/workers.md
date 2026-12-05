@@ -1,9 +1,10 @@
 ---
-title: Workers
-nav_order: 14
+title: Workers and Node.js
+parent: Guides
+nav_order: 8
 ---
 
-# Workers
+# Workers and Node.js
 
 Elm has [Platform.worker] programs – programs without `view`. They are sometimes used in Web Workers or in Node.js.
 

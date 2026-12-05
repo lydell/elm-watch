@@ -8,6 +8,6 @@
   "server": "server/",
   "index-html": "server/#indexhtml",
   "allowed-hosts": "server/#allowed-hosts",
-  "network-exposure": "server/#network-exposure",
+  "network-exposure": "network/",
   "https": "https/"
 }

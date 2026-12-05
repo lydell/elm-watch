@@ -11,7 +11,7 @@ Environment variables are each developer’s own settings, so they take preceden
 | Environment variable | Description |
 | --- | --- |
 | `ELM_WATCH_OPEN_EDITOR` | A URL or a command for opening error locations in your editor. See [Opening errors in your editor](../editor/#elm_watch_open_editor). |
-| `ELM_WATCH_HOST` | Overrides `host`. Set it to `0.0.0.0` to expose elm-watch on the local network. See [Network exposure](../server/#network-exposure). |
+| `ELM_WATCH_HOST` | Overrides `host`. Set it to `0.0.0.0` to expose elm-watch on the local network. See [Testing on other devices](../network/). |
 | `ELM_WATCH_ALLOWED_HOSTS` | Comma separated hosts, added to `allowedHosts`. Invalid hosts are ignored. See [Allowed hosts](../server/#allowed-hosts). |
 | `ELM_WATCH_WEBSOCKET_URL` | Overrides `webSocketUrl`. Ignored if invalid. |
 | `NO_COLOR` | Disables colored output in the terminal. |

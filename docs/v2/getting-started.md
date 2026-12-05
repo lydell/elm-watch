@@ -13,6 +13,8 @@ nav_order: 2
 
 <!-- prettier-ignore-end -->
 
+Already have an app built with webpack, Vite or similar? See [Adding elm-watch to an existing project](../existing-project/).
+
 ## 1. Install
 
 ```
