@@ -93,8 +93,8 @@ Type definition: `import type { Options } from "elm-watch"`.
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
 | root | `string` | _Required_ | Absolute path. Relative paths in the other options are resolved from here, and elm-watch keeps its state in `elm-stuff/elm-watch/` inside it. Usually `import.meta.dirname`. |
-| runMode | `"hot" \| "make"` | _Required_ | Like `elm-watch hot` and `elm-watch make`. |
-| compilationMode | `"standard" \| "debug" \| "optimize"` | `"standard"` | In `"make"` mode: The compilation mode for all targets. In `"hot"` mode: The compilation mode for targets you haven’t switched to another mode in the [browser UI](../ui/#the-browser-ui). |
+| runMode | <code>"hot" &#124; "make"</code> | _Required_ | Like `elm-watch hot` and `elm-watch make`. |
+| compilationMode | <code>"standard" &#124; "debug" &#124; "optimize"</code> | `"standard"` | In `"make"` mode: The compilation mode for all targets. In `"hot"` mode: The compilation mode for targets you haven’t switched to another mode in the [browser UI](../ui/#the-browser-ui). |
 | targets | `Array<Target>` | _Required_ | What to compile. At least one target is required. See [Targets](#targets). |
 | serve | `string` | unset | A directory of static files for the [dev server](../server/) to serve, relative to `root`. |
 | port | `number` | Same as last time, or an arbitrary available port. | Like `"port"` in [elm-watch.json](../elm-watch.json/#fields). Handy for setting the port only for some runs, like `port: process.env.TUNNEL === "1" ? 443 : undefined` – later runs without `port` don’t reuse it. |
@@ -105,7 +105,7 @@ Type definition: `import type { Options } from "elm-watch"`.
 | serverLinks | `function` | `({ local, network }) => [local, ...network]` | The links printed on the 🌐 line in the terminal. See [Server links](#server-links). |
 | errors | `ErrorReporter` | unset | Errors from other tools, shown like Elm’s errors. See [Showing errors from other tools](#showing-errors-from-other-tools). |
 | signal | `AbortSignal` | unset | Abort to make elm-watch exit (in `"hot"` mode). See [Stopping elm-watch](#stopping-elm-watch). |
-| env | `Record<string, string \| undefined>` | `process.env` | [Environment variables](../environment-variables/). They take precedence over `host` and `webSocketUrl`, and add to `allowedHosts`. |
+| env | <code>Record&lt;string, string &#124; undefined></code> | `process.env` | [Environment variables](../environment-variables/). They take precedence over `host` and `webSocketUrl`, and add to `allowedHosts`. |
 | stdin, stdout, stderr | streams | `process.stdin` etc. | Where elm-watch reads keyboard input and writes output. |
 
 `elmWatch()` returns a promise of an exit code: 0 for success and 1 for errors. Use it with `process.exitCode = await elmWatch(...)`.
@@ -118,10 +118,10 @@ Type definitions: `Target`, `ApplicationTarget` and `PackageTarget`. See also [t
 
 | Field | Type | Description |
 | --- | --- | --- |
-| type | `"application" \| "package"` | Application targets compile Elm files with `main` to JS. [Package targets](../elm-watch.json/#package-targets) type check a package. |
+| type | <code>"application" &#124; "package"</code> | Application targets compile Elm files with `main` to JS. [Package targets](../elm-watch.json/#package-targets) type check a package. |
 | name | `string` | Displayed in the terminal. Must be unique. |
 | elmJson | `string` | The `elm.json` to use, relative to `root`. Its `"type"` must match the target’s `type`. |
-| compiler | `"elm" \| "lamdera"` | Optional. Default: `"elm"`. See [Lamdera compiler](../elm-watch.json/#lamdera-compiler). |
+| compiler | <code>"elm" &#124; "lamdera"</code> | Optional. Default: `"elm"`. See [Lamdera compiler](../elm-watch.json/#lamdera-compiler). |
 | inputs | `Array<string>` | Applications only. `.elm` files, relative to `root`. Must not be empty. |
 | output | `string` | Applications only. A `.js` file, relative to `root`. |
 | postprocess | `function` | Applications only. Optional. See [Postprocess](../postprocess/). |
