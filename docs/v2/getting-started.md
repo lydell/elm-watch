@@ -21,7 +21,7 @@ Already have an app built with webpack, Vite or similar? See [Using elm-watch wi
 npm install --save-dev elm-watch
 ```
 
-You also need [Elm itself][elm-guide-install], and Node.js 22 or newer.
+You need to install [Elm itself][elm-guide-install] separately (in whatever way you prefer), and Node.js 22 or newer.
 
 Don’t have an Elm project yet? Create one with `elm init`.
 
@@ -43,28 +43,28 @@ That creates an [elm-watch.json](../elm-watch.json/) file. It looks for Elm file
             "inputs": [
                 "src/Main.elm"
             ],
-            "output": "build/Main.js"
+            "output": "public/build/main.js"
         }
     }
 }
 ```
 
-A target is like one `elm make src/Main.elm --output build/Main.js` command. Adjust the outputs to where you want them.
+A target is like one `elm make src/Main.elm --output public/build/main.js` command. Adjust the outputs to where you want them.
 
-Then add `"serve": "."` next to `"targets"`. That lets elm-watch’s [dev server](../server/) serve the files in your project folder: The HTML file in the next step at `/index.html`, and the compiled JS at `/build/Main.js`. (If you already serve your files some other way, you can skip this.)
+Then add `"serve": "public"` next to `"targets"`. That lets elm-watch’s [dev server](../server/) serve the files in the `public/` folder (or whichever folder you want). That includes the HTML file in the next step at `/index.html`, and the compiled JS at `/build/main.js`. (If you already serve your files some other way, you can skip this.)
 
 ## 3. Create an HTML file
 
-elm-watch turns your Elm files into JS files, just like `elm make src/Main.elm --output build/Main.js` – nothing more. You are in charge of the HTML file that loads the JS and starts your app.
+elm-watch turns your Elm files into JS files, just like `elm make src/Main.elm --output public/build/main.js` – nothing more. You are in charge of the HTML file that loads the JS and starts your app.
 
-Create `index.html`:
+Create `public/index.html`:
 
 ```html
 <!doctype html>
 <html>
   <head>
     <meta charset="utf-8" />
-    <script src="/build/Main.js"></script>
+    <script src="/build/main.js"></script>
   </head>
   <body>
     <div id="root"></div>
@@ -79,7 +79,7 @@ That’s for `Browser.sandbox` and `Browser.element`. For `Browser.document` and
 
 Load the compiled JS with a plain `<script>` tag – not `type="module"`, and not `import`. It creates a global `Elm` object with your apps in it. See [Loading the compiled JS](../compiled-js/) for more.
 
-Start the URL with a `/` (`/build/Main.js`, not `build/Main.js`), so that it works on any page of a `Browser.application`.
+Start the URL with a `/` (`/build/main.js`, not `build/main.js` – an _absolute_ path), so that it works on any page of a `Browser.application`.
 
 ## 4. Start watching
 

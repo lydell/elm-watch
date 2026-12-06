@@ -6,7 +6,7 @@ nav_order: 4
 
 # Environment variables
 
-Environment variables are each developer’s own settings, so they take precedence over [elm-watch.json](../elm-watch.json/) and the [JavaScript API](../javascript-api/) options. An empty environment variable counts as unset, so `ELM_WATCH_HOST= elm-watch hot` ignores an `ELM_WATCH_HOST` set in your shell.
+Environment variables take precedence over [elm-watch.json](../elm-watch.json/) and the [JavaScript API](../javascript-api/) options, letting each developer override with their own settings. An empty environment variable counts as unset, so `ELM_WATCH_HOST= elm-watch hot` ignores `ELM_WATCH_HOST` set in your shell.
 
 | Environment variable | Description |
 | --- | --- |

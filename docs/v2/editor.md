@@ -14,11 +14,11 @@ nav_order: 4
 
 <!-- prettier-ignore-end -->
 
-Click an error location in the browser’s error overlay – or press Enter, there or in the terminal – and elm-watch opens the file in your editor, at the right line and column.
+Click an error location in the browser’s error overlay and elm-watch opens the file in your editor, at the right line and column. You can also press <kbd>Enter</kbd>. <kbd>Enter</kbd> also works in the terminal.
 
 There are two ways to set it up:
 
-- [Choose your editor](#choose-your-editor) when elm-watch asks. If your editor is in the list, that’s all you need to do.
+- [Choose your editor](#choose-your-editor) when elm-watch asks. If your editor is in the built-in list, that’s all you need to do.
 - [Set `ELM_WATCH_OPEN_EDITOR`](#elm_watch_open_editor) to a URL or a command. Works with any editor, in all your projects.
 
 ## Choose your editor
@@ -27,9 +27,7 @@ The first time you open an error location, elm-watch asks which editor to use: V
 
 elm-watch then opens the error location via a URL, such as `vscode://file/path/to/Main.elm:10:5`. The first time, the browser (and VS Code) asks if you want to open the editor – you can tick a box to not be asked again. From the terminal, the URL is opened via `open` on macOS, `xdg-open` on Linux and `rundll32` on Windows.
 
-The choice is stored in `elm-stuff/elm-watch/stuff.json`, so it is remembered for all browsers, but not in other projects. To change it, press e in the error overlay or the terminal.
-
-Using another editor? Choose “Other” (or press 6) to see how to set it up with `ELM_WATCH_OPEN_EDITOR`.
+The choice is stored in `elm-stuff/elm-watch/stuff.json`, so it is remembered for all browsers, but not in other projects. To change it, press <kbd>e</kbd> in the error overlay or the terminal.
 
 Note that the browser opens the editor on the device you click on. If you test on your phone, clicking error locations there does nothing. Use [a command](#a-command) if you want that to work.
 
@@ -39,15 +37,13 @@ Set the `ELM_WATCH_OPEN_EDITOR` environment variable to either [a URL](#a-url) o
 
 Run `elm-watch editor` to get started. It explains how to try out a value, and how to set the environment variable permanently in your shell. When trying out a value, it opens your `package.json` at the `"elm-watch"` line and shows where the cursor should end up – so you can check that both line and column are right (some editors count from 0).
 
-Use single quotes around the value in your shell: Both URLs (`{file}`) and commands (`$file`) contain characters that some shells would otherwise replace. And remember to restart elm-watch after changing the environment variable.
-
-`ELM_WATCH_OPEN_EDITOR` is used in all your projects, but you can still choose one of the built-in editors in a specific project. To go back to `ELM_WATCH_OPEN_EDITOR` in that project, press e and then 6.
+`ELM_WATCH_OPEN_EDITOR` is used in all your projects, but you can still choose one of the built-in editors in a specific project. To go back to `ELM_WATCH_OPEN_EDITOR` in that project, press <kbd>e</kbd> and choose that option.
 
 If opening an error location fails, the error overlay (or the terminal, if you opened it from there) shows why.
 
 ### A URL
 
-The browser opens the URL, just like when you [choose your editor](#choose-your-editor). These placeholders are replaced:
+The browser opens the URL, as explained in the [choose your editor](#choose-your-editor) section. These placeholders are replaced:
 
 | Placeholder | Replaced with |
 | --- | --- |
@@ -55,7 +51,7 @@ The browser opens the URL, just like when you [choose your editor](#choose-your-
 | `{line}` and `{column}` | The line and column numbers, starting at 1. |
 | `{line0}` and `{column0}` | The same, but starting at 0. |
 
-For example, PyCharm (and probably other [JetBrains] IDEs, which count columns from 0):
+Here’s an example for PyCharm (which, like other [JetBrains] IDEs, counts columns from 0):
 
 ```
 pycharm://open?file={file}&line={line}&column={column0}
@@ -83,10 +79,11 @@ Some commands for a few editors:
 | [Emacs]         | `emacsclient --no-wait "+$line:$column" "$file"`   |
 
 - JetBrains IDEs don’t come with a command in `PATH` out of the box. If you install with the JetBrains Toolbox, turn on its shell scripts (“Tools” > “Shell scripts location” in its settings). Or use the full path to the IDE, like `/Applications/Rider.app/Contents/MacOS/rider` on macOS.
-- For Sublime Text, you might need to [enable the `subl` command][subl]. For Zed, run `cli: install` from the command palette.
+- For Sublime Text, you might need to [enable the `subl` command][subl].
+- For Zed, run `cli: install` from the command palette.
 - Put quotes around `"$file"`, in case the path contains spaces.
 
-On Windows, the command runs in `cmd.exe`, so use `%file%` instead of `$file`: `code --goto "%file%:%line%:%column%"`.
+On Windows, the command runs in `cmd.exe`, which uses the `%file%` syntax instead of `$file`. Example: `code --goto "%file%:%line%:%column%"`.
 
 The details:
 
@@ -96,8 +93,8 @@ The details:
   - `file`: The absolute path of the file.
   - `line` and `column`: Starting at 1. `1` if the error has no line or column.
   - `line0` and `column0`: The same, but starting at 0.
-- The command must exit with code 0 within 5 seconds. Otherwise elm-watch kills it and shows an error, including its output. So use commands that hand the file over to your editor and exit (like `code --goto`), rather than commands that stay running (like starting vim in the terminal).
-- For safety, elm-watch only opens files that are part of your project: Elm files of your targets, `elm.json`, `elm-watch.json`, and files with errors from an [errors reporter](../javascript-api/#showing-errors-from-other-tools).
+- The command must exit with code 0 within 5 seconds. Otherwise elm-watch kills it and shows an error, including its output. So use commands that hand the file over to your editor and exit (like `code --goto`), rather than commands that stay running (like starting Vim in the terminal).
+- For safety, elm-watch only opens files that are part of your project. That’s Elm files of your targets, `elm.json`, `elm-watch.json`, and files with errors from an [errors reporter](../javascript-api/#showing-errors-from-other-tools).
 
 [child_process.spawn]: https://nodejs.org/api/child_process.html#child_processspawncommand-args-options
 [emacs]: https://www.gnu.org/software/emacs/

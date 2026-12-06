@@ -10,9 +10,9 @@ nav_order: 3
 elm-watch make --optimize
 ```
 
-That compiles all targets once, with `elm make --optimize`. The output is plain Elm JS, without any hot reloading code. Then deploy your HTML file and the compiled JS with any static file server. (elm-watch’s [dev server](../server/) is only for development.)
+The above compiles all targets once, with `elm make --optimize`. The output is plain Elm JS, without any hot reloading code. Then deploy your HTML file and the compiled JS with any static file server. (elm-watch’s [dev server](../server/) is only for development.)
 
-If you use a `Browser.application`, set up your server to serve your HTML file for all URLs of the app, so that reloading the page works.
+If you use `Browser.application`, set up your server to serve your HTML file for all URLs of the app, so that reloading the page works.
 
 ## Minifying
 
@@ -43,10 +43,7 @@ process.exitCode = await elmWatch({
 });
 ```
 
-Why in elm-watch, rather than as a separate step after `elm-watch make`?
-
-- elm-watch minifies all targets in parallel. Minifiers can be slow, so that matters – but it’s annoying to code yourself.
-- You can try out the minified code during development: Switch to optimize mode in the [browser UI](../ui/#the-browser-ui).
+You can also run the minifier as a separate step after `elm-watch make`. A difference is that if you run it inside elm-watch, you can easily try out the minified code during development. Switch to optimize mode in the [browser UI](../ui/#the-browser-ui).
 
 [SWC] runs on other threads, so it doesn’t block elm-watch. The [production example] shows extra SWC settings that work well for Elm.
 
@@ -64,11 +61,11 @@ if (runMode === "make" && process.exitCode === 0) {
 }
 ```
 
-The [production example] does exactly that.
+The [production example] does that.
 
 ## With another build tool
 
-If you use Vite, esbuild or similar for the rest of your frontend, run `elm-watch make --optimize` first, then your other tool. See [Using elm-watch with other tools](../other-tools/).
+If you use Vite, esbuild or similar for the rest of your frontend, you can run `elm-watch make --optimize` first, then your other tool. See [Using elm-watch with other tools](../other-tools/).
 
 [production example]: https://github.com/lydell/elm-watch/tree/main/examples/production#readme
 [swc]: https://swc.rs/

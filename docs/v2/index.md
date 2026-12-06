@@ -24,7 +24,7 @@ npx elm-watch hot
 - A tiny [browser UI](./ui/) that always shows the latest status, and lets you switch to `--debug` or `--optimize` with a click.
 - Only the apps you have open in the browser are compiled – most recently used first – so many apps don’t slow you down. The rest are only type checked.
 - An optional [dev server](./server/) that works for `Browser.application` out of the box.
-- A [JavaScript API](./javascript-api/) for when you outgrow `elm-watch.json`: compute your targets, [postprocess](./postprocess/) Elm’s output, or customize the server.
+- A [JavaScript API](./javascript-api/) for when you outgrow `elm-watch.json`. Compute your targets, [postprocess](./postprocess/) Elm’s output, or customize the server.
 
 ## I want to…
 

@@ -14,7 +14,7 @@ nav_order: 2
 
 <!-- prettier-ignore-end -->
 
-elm-watch only compiles Elm. If you need TypeScript, CSS compilation or npm packages too, run another tool next to elm-watch – like [Vite] or [esbuild]. I recommend letting elm-watch handle Elm, rather than using an Elm plugin for your other tool: JavaScript build tools come and go, and this way your Elm setup stays the same if you switch.
+elm-watch only compiles Elm. If you need TypeScript, CSS compilation or npm packages too, run another tool next to elm-watch – like [Vite] or [esbuild]. I recommend letting elm-watch handle Elm, rather than using an Elm plugin for your other tool. JavaScript build tools come and go, and this way your Elm setup stays the same if you switch.
 
 The idea is simple: elm-watch writes the compiled Elm JS to a file, and your page loads it with a plain `<script>` tag. Your other tool never touches it.
 
@@ -22,12 +22,24 @@ These steps work both for a new project and for switching an existing one (built
 
 ## 1. Create the targets
 
-Run `npx elm-watch init` in the folder with your `elm.json`. It creates an [elm-watch.json](../elm-watch.json/) with a target for each Elm file with `main`. (If you have many Elm apps, or want elm-watch to minify Elm’s output, use `npx elm-watch init --javascript` instead, for the [JavaScript API](../javascript-api/).)
+Run `npx elm-watch init` in the folder with your `elm.json`. It creates an [elm-watch.json](../elm-watch.json/) with a target for each Elm file with `main`.
 
 Set each target’s `"output"` to a folder that your other tool serves as-is, such as Vite’s `public/` folder:
 
+<!-- prettier-ignore -->
 ```json
-"output": "public/build/main.js"
+{
+    "targets": {
+        "Main": {
+            "type": "application",
+            "elmJson": "elm.json",
+            "inputs": [
+                "src/Main.elm"
+            ],
+            "output": "public/build/main.js"
+        }
+    }
+}
 ```
 
 ## 2. Load the compiled JS with a script tag
@@ -64,9 +76,9 @@ Run elm-watch and your other tool side by side, for example with [run-pty], whic
 }
 ```
 
-Open the link that your other tool prints. Hot reloading works no matter which server serves the page, since the compiled JS connects to elm-watch via WebSocket. (elm-watch accepts WebSocket connections from pages on any `localhost` port.)
+Open the dev server from the other tool, not elm-watch’s. Hot reloading works no matter which server serves the page, since the compiled JS connects to elm-watch via WebSocket. (elm-watch accepts WebSocket connections from pages on any `localhost` port.)
 
-elm-watch prints a link to its own server too, which isn’t very useful here. Use the [serverLinks](../javascript-api/#server-links) option to change or hide it.
+elm-watch prints a link to its own server, which isn’t very useful here. Use the [serverLinks](../javascript-api/#server-links) option to change or hide it.
 
 For production, run `elm-watch make --optimize` first, then your other tool, which copies the compiled Elm JS as-is from `public/`. You can let elm-watch minify it in a [postprocess](../postprocess/) function, or let your other tool do it. See [Building for production](../production/).
 
@@ -74,7 +86,7 @@ For production, run `elm-watch make --optimize` first, then your other tool, whi
 
 Running the tools side by side, as two separate commands, is the simplest. Each tool prints its own output in the terminal, and there’s no code connecting them – just configuration.
 
-You can also run them in the same process: Use elm-watch’s [JavaScript API](../javascript-api/), and run your other tool’s JavaScript API in the same script. Then you get one command and one server. Since elm-watch owns the terminal, pass your other tool’s errors to elm-watch, which [shows them](../javascript-api/#showing-errors-from-other-tools) like Elm’s errors – in the terminal and in the browser.
+You can also run them in the same process. Use elm-watch’s [JavaScript API](../javascript-api/), and run your other tool’s JavaScript API in the same script. Then you get one command and one server. Since elm-watch owns the terminal, pass your other tool’s errors to elm-watch, which [shows them](../javascript-api/#showing-errors-from-other-tools) like Elm’s errors – in the terminal and in the browser.
 
 There are examples of both, for both Vite and esbuild:
 
@@ -87,9 +99,9 @@ There are examples of both, for both Vite and esbuild:
 
 The vite-side-by-side example loads the Elm JS straight from elm-watch’s server, instead of via Vite. Then elm-watch can make the browser wait until compilation is done (see [Serving Elm outputs](../server/#serving-elm-outputs)).
 
-## Coming from elm-live or elm-go
+## Coming from elm-live
 
-You might not need another tool at all: elm-watch’s [dev server](../server/) does the same job as elm-live and elm-go. Add `"serve"` to elm-watch.json, and you get static files, `index.html` for `Browser.application`, and CSS hot reloading. Things like proxying API requests need a few lines of code with a [custom server](../javascript-api/#custom-server).
+elm-watch’s [dev server](../server/) does mostly the same job as elm-live. Add `"serve"` to elm-watch.json, and you get static files, `index.html` for `Browser.application`, and CSS hot reloading. Things like proxying API requests need a few lines of code with a [custom server](../javascript-api/#custom-server).
 
 [esbuild-in-process]: https://github.com/lydell/elm-watch/tree/main/examples/esbuild-in-process#readme
 [esbuild-side-by-side]: https://github.com/lydell/elm-watch/tree/main/examples/esbuild-side-by-side#readme

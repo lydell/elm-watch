@@ -16,11 +16,9 @@ Expose elm-watch on the local network by setting the `ELM_WATCH_HOST` environmen
 ELM_WATCH_HOST=0.0.0.0 elm-watch hot
 ```
 
-elm-watch then prints links with your computer’s network IP addresses, like `http://192.168.1.12:63454`. Open one on your phone (on the same Wi-Fi). `http://your-computer-name.local:63454` usually works too.
+elm-watch then prints links with your computer’s network IP addresses, like `http://192.168.1.12:63454`. Open one on your phone (on the same Wi-Fi). On macOS, `http://your-computer-name.local:63454` usually works too.
 
 You can also put `"host": "0.0.0.0"` in [elm-watch.json](../elm-watch.json/), but an environment variable lets you only do it when you need to. Be careful on public Wi-Fi: See [Network exposure](../server/#network-exposure).
-
-Clicking error locations on your phone doesn’t open your editor, since the browser opens the editor on the device you click on. Use [a command](../editor/#a-command) for `ELM_WATCH_OPEN_EDITOR` if you want that to work.
 
 ## Via a VPN
 

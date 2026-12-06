@@ -14,7 +14,7 @@ nav_order: 7
 
 <!-- prettier-ignore-end -->
 
-elm-watch runs an HTTP server for its WebSockets anyway, so it can also serve your files during development. Enable it with `"serve"` in [elm-watch.json](../elm-watch.json/) (or the `serve` option of the [JavaScript API](../javascript-api/)):
+elm-watch needs to run an HTTP server for its WebSockets (they start as HTTP requests, which are then “upgraded” to WebSockets). elm-watch also lets you use that HTTP server to serve your files during development. Enable it with `"serve"` in [elm-watch.json](../elm-watch.json/) (or the `serve` option of the [JavaScript API](../javascript-api/)):
 
 ```json
 "serve": "public"
@@ -31,17 +31,16 @@ It’s not for production use. Deploy your files with any static file server.
 - Waits for Elm outputs to be compiled – see [Serving Elm outputs](#serving-elm-outputs).
 - Hot reloads `.css` files in the browser when they change.
 - Lets you [react to other changed files](#reacting-to-changed-files).
-- Responds with an empty 204 (No Content) to `/favicon.ico` if there is no such file.
-- Supports range requests (for `<video>`, for example).
+- Serves the correct MIME type for common file types (such as images), and supports range requests for `<video>`.
 - Follows symlinks, even if they point outside the directory.
 
 It does _not:_
 
 - List directory contents. Directories are served via the closest `index.html`, or a 404 page if there is none.
-- Serve anything outside the directory (403 Forbidden).
+- Serve anything outside the directory (403 Forbidden). (Unless you symlink outside it.)
 - Accept other methods than GET and HEAD (405 Method Not Allowed).
 
-Anything more – proxying API requests, HTTPS and so on – you can do with a [custom server](../javascript-api/#custom-server).
+Anything more, such as proxying API requests or enabling HTTPS, you can do with a [custom server](../javascript-api/#custom-server).
 
 ## Serving Elm outputs
 
@@ -57,7 +56,7 @@ This only applies to outputs inside the served directory, requested via elm-watc
 
 When no file can be found for a URL, elm-watch serves the closest `index.html` file. That makes reloading the page work in a `Browser.application`, and lets you have several apps in different directories.
 
-For example, with `"serve": "public"`:
+Imagine this directory structure, with `"serve": "public"`:
 
 ```
 public/
@@ -67,6 +66,8 @@ public/
    ├── admin.js
    └── index.html
 ```
+
+This is how elm-watch responds to a few different URLs:
 
 | URL | File | Comment |
 | --- | --- | --- |
@@ -78,7 +79,7 @@ public/
 | `/admin/admin.js` | `public/admin/admin.js` | File exists, serve it |
 | `/mani.js` (typo) | `public/index.html` | (!) No such file, serve closest `index.html` |
 
-The files must be called exactly `index.html`.
+Only files called exactly `index.html` count as the “closest `index.html`”.
 
 As you can see with the typo, this means that you never get 404s. Instead, you get HTML. To help you notice, elm-watch adds these response headers (and an HTML comment at the top of the served HTML with the same information):
 
@@ -88,7 +89,7 @@ As you can see with the typo, this means that you never get 404s. Instead, you g
 
 Compare the path in `elm-watch-404` with the path of the file you meant, to spot the difference.
 
-Beware of relative URLs: `<script src="main.js">` works on `/`, but if your `Browser.application` changes the URL to `/blog/posts` and you reload the page, it resolves to `/blog/main.js`. Start your URLs with a `/` – like `<script src="/main.js">` – and they work on any page.
+Beware of relative URLs: `<script src="main.js">` works on `/`, but if your `Browser.application` changes the URL to `/blog/posts` and you reload the page, it resolves to `/blog/main.js`. Start your URLs with a `/` – like `<script src="/main.js">` – to make them work on any page.
 
 ## Reacting to changed files
 
@@ -117,13 +118,13 @@ elm-watch doesn’t reload the page by default, since it’s difficult to know w
 
 ### Network exposure
 
-By default, elm-watch’s server only listens on `127.0.0.1`, which means that it is only available on your computer. Set `host` (or the `ELM_WATCH_HOST` [environment variable](../environment-variables/)) to change it. See [Testing on other devices](../network/).
+By default, elm-watch’s server only listens on `127.0.0.1`, which means that it is only available on your computer. Set `host` (or the `ELM_WATCH_HOST` [environment variable](../environment-variables/)) to `0.0.0.0` to expose the server on the local network, to [test on other devices](../network/).
 
 Be careful when exposing elm-watch on public Wi-Fi: Anyone on the same network could then access the server, and read the source code of your project if you use `"serve": "."`. They could also connect to elm-watch’s WebSocket, for example to trigger your [ELM_WATCH_OPEN_EDITOR](../editor/#elm_watch_open_editor) command.
 
-### Allowed hosts
+(This is why most examples use `"serve": "public"` – to only expose a single folder. `"serve": "."` is convenient, but `"serve": "some-folder"` exposes less on the network if you use that feature.)
 
-You usually don’t need to do anything here: elm-watch tells you which host to add if it rejects a request.
+### Allowed hosts
 
 elm-watch’s server only accepts requests for certain hosts. This protects against two kinds of attacks from web sites you visit:
 
@@ -138,11 +139,13 @@ These hosts are always allowed:
 - The hosts of the links elm-watch prints: The `host` it listens on, or your computer’s network IP addresses when listening on `0.0.0.0`.
 - The host of `webSocketUrl`, if set.
 
-To allow more hosts, add them to `"allowedHosts"` in [elm-watch.json](../elm-watch.json/), or to the `ELM_WATCH_ALLOWED_HOSTS` environment variable (comma separated), which is combined with `"allowedHosts"`:
+To allow more hosts, add them to `"allowedHosts"` in [elm-watch.json](../elm-watch.json/):
 
 ```json
 "allowedHosts": ["dev.example.com"]
 ```
+
+An alternative is to add the host to the `ELM_WATCH_ALLOWED_HOSTS` environment variable (comma separated). It is _combined_ with `"allowedHosts"`.
 
 Only exact host names are supported – no wildcards like `*.example.com`. A wildcard on a shared domain (like a tunnel service’s) would let anyone with a subdomain there connect to your elm-watch WebSocket.
 

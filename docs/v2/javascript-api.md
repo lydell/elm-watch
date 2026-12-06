@@ -14,7 +14,9 @@ nav_order: 3
 
 <!-- prettier-ignore-end -->
 
-Instead of `elm-watch.json` and the `elm-watch` command, you can write a small JavaScript file that imports elm-watch and passes all configuration as options. Since it’s just code, you can compute your targets however you want, [postprocess](../postprocess/) Elm’s output, and customize elm-watch’s server. And there are TypeScript types to help you get it right.
+Instead of `elm-watch.json` and the `elm-watch` command, you can write a small JavaScript file that imports elm-watch and passes all configuration as options. The file is typically called `elm-watch.mjs` or `elm-watch.mts`, but you can name it whatever you want. You run it like any other Node.js script: `node elm-watch.mjs` (with any Node.js flags you want).
+
+Since it’s just code, you can compute your targets however you want, [postprocess](../postprocess/) Elm’s output, and customize elm-watch’s server. And there are TypeScript types to help you get it right.
 
 For simple projects, [elm-watch.json](../elm-watch.json/) is all you need.
 
@@ -33,7 +35,7 @@ process.exitCode = await elmWatch({
       name: "Main",
       elmJson: "elm.json",
       inputs: ["src/Main.elm"],
-      output: "build/main.js",
+      output: "public/build/main.js",
     },
   ],
 });
@@ -54,7 +56,7 @@ That’s the same as running `elm-watch hot` with this `elm-watch.json`:
       "type": "application",
       "elmJson": "elm.json",
       "inputs": ["src/Main.elm"],
-      "output": "build/main.js"
+      "output": "public/build/main.js"
     }
   }
 }
@@ -82,11 +84,11 @@ The `.mjs` and `.mts` file extensions make Node.js treat the files as ES modules
 
 `elm-watch hot` restarts itself when `elm-watch.json` changes. With the JavaScript API, let Node.js do that instead: [node --watch] restarts your script when it or any file it imports changes.
 
-When restarting, elm-watch lets running `elm` compilations finish first (to avoid corrupting `elm-stuff/`), and the browser reconnects automatically. Changes to `elm.json` files are handled by elm-watch itself, with or without `--watch`.
+When restarting, elm-watch lets running `elm` compilations finish first (to avoid corrupting `elm-stuff/`), and the browser reconnects automatically.
 
 ## Options
 
-Type definition: `import type { Options } from "elm-watch"`. Optional options can also be set to `undefined`.
+Type definition: `import type { Options } from "elm-watch"`.
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -163,6 +165,8 @@ The glob runs once, when your script starts. If you add or remove matching files
 
 Code _after_ `await elmWatch(...)` is useful for things to do once elm-watch is done, such as finishing a [production build](../production/) after `make`.
 
+(The above is just a tip about how “top-level await” works in general.)
+
 ## Showing errors from other tools
 
 elm-watch owns the terminal: It clears the screen and moves the cursor around to update its output. So if you run other tools in the same script – like esbuild, or some code generation – they can’t print their errors to the terminal without messing things up. Instead, pass the errors to elm-watch, which shows them just like Elm’s errors, in the terminal and in the browser:
@@ -191,7 +195,7 @@ process.exitCode = await elmWatch({
 ```
 
 - `errors.set(source, errors)` replaces all errors of `source`. An empty array clears them. You can call it both before and while elm-watch runs.
-- `source` is used as the title of the errors (`── CODEGEN ───`), and is listed together with the targets. It must be a non-empty, single line string, and can’t be the same as a target name. `errors.set` throws a `TypeError` for invalid arguments.
+- `source` is used as the title of the errors (such as `── CODEGEN ───`), and is listed together with the targets. It must be a non-empty, single line string, and can’t be the same as a target name. `errors.set` throws a `TypeError` for invalid arguments.
 - `message` is shown as-is. It can contain colors (ANSI escape codes), which are shown in the browser too. Other escape codes, like moving the cursor, are removed.
 - `location` is optional. `file` is relative to `root` (or absolute), and `line` and `column` (both optional) start at 1. With a location, you can [open the error in your editor](../editor/). Extra fields are allowed, so you can pass messages from other tools (such as esbuild’s) as-is.
 - In `"make"` mode, any errors when elm-watch is done make the exit code 1.
@@ -214,7 +218,7 @@ process.exitCode = await elmWatch({
 
 - `onRequest` handles regular HTTP requests: It serves the [dev server](../server/)’s files (or a page telling you how to enable it). Wrap it to handle some requests yourself.
 - `onUpgrade` handles WebSocket connections. elm-watch’s WebSockets never connect if you forget `.on("upgrade", onUpgrade)`. If your project has its own WebSockets, wrap it to handle those too.
-- `isAllowedHost(request)` tells if a request is for one of the [allowed hosts](../server/#allowed-hosts). `onRequest` and `onUpgrade` check that for you, but if you handle some requests yourself, use it to protect them against [DNS rebinding] too.
+- `isAllowedHost(request)` (shown in the example below) tells if a request is for one of the [allowed hosts](../server/#allowed-hosts). `onRequest` and `onUpgrade` check that for you, but if you handle some requests yourself, use it to protect them against [DNS rebinding] too.
 - You don’t need to add `.on("error", ...)` – elm-watch does that for you.
 
 For example, to proxy URLs starting with `/api/` to your backend:
@@ -244,24 +248,24 @@ You can’t really log anything in your custom server code, since you’d compet
 
 ## Server links
 
-In `"hot"` mode, elm-watch prints a link to its server on the 🌐 line in the terminal (and links for the local network, with `host: "0.0.0.0"`). When the page isn’t served by elm-watch, those links can be confusing. Use the `serverLinks` option to print other links, or none:
+In `"hot"` mode, elm-watch prints a link to its server on the 🌐 line in the terminal (and links for the local network, with `host: "0.0.0.0"`). When the page isn’t served by elm-watch, those links can be confusing. Use the `serverLinks` option to print other links (or none at all):
 
 ```js
 process.exitCode = await elmWatch({
   // ...
 
-  // Vite (or a backend) serves the page, elm-watch is only used for its WebSocket:
+  // Example 1: Vite (or a backend) serves the page, elm-watch is only used for its WebSocket.
   // Hide the line.
   serverLinks: () => [],
 
-  // Point to the server people should actually open.
+  // Example 2: Point to the server people should actually open.
   serverLinks: ({ local, network }) =>
     [local, ...network].map((url) => {
       url.port = "5173";
       return url;
     }),
 
-  // Several apps on different subdomains.
+  // Example 3: Several apps on different subdomains.
   serverLinks: ({ local }) => {
     const admin = new URL(local);
     admin.hostname = "admin.localhost";
@@ -272,16 +276,16 @@ process.exitCode = await elmWatch({
 
 - `local` is a [URL] for elm-watch’s server, like `http://localhost:63454`.
 - `network` contains one URL per IPv4 network address of your computer, like `http://192.168.1.12:63454`, when `host` is `"0.0.0.0"`. Otherwise it is empty.
-- Return an array of URLs, or strings with URLs. They must start with `http:` or `https:`. An empty array hides the 🌐 line.
-- You get new URL instances on every call, so it is safe to modify them. If you need the same URL more than once, copy it with `new URL(url)`.
+- Return an array of URLs (either strings or `URL`s). They must start with `http:` or `https:`. An empty array hides the 🌐 line.
+- You get new URL instances on every call, so it is safe to mutate them. If you need the same URL more than once, copy it with `new URL(url)`.
 - The function is called whenever the 🌐 line is printed (which can be often), so keep it fast. If it throws or returns something invalid, the 🌐 line shows the error instead.
 - This only changes what is printed – not which hosts elm-watch’s server accepts requests for.
 
 ## Stopping elm-watch
 
-In `"hot"` mode, elm-watch runs until you press ctrl+c, or until it receives SIGTERM (which `node --watch` sends when restarting). To stop it from code, pass an [AbortSignal] as the `signal` option. Just like for SIGTERM, elm-watch lets running `elm` processes finish before exiting, and the promise returned by `elmWatch()` then resolves to 0.
+In `"hot"` mode, elm-watch runs until you press <kbd>ctrl+c</kbd>, or until it receives SIGTERM (which `node --watch` sends when restarting). To stop it from code, pass an [AbortSignal] as the `signal` option. Just like for SIGTERM, elm-watch lets running `elm` processes finish before exiting, and the promise returned by `elmWatch()` then resolves to 0.
 
-For example, this makes elm-watch exit when stdin ends – useful when running elm-watch from another program that might crash without cleaning up after itself:
+For example, this makes elm-watch exit when stdin ends – useful when running elm-watch in [Phoenix]:
 
 ```js
 const controller = new AbortController();
@@ -301,4 +305,5 @@ process.exitCode = await elmWatch({
 [fs.globsync]: https://nodejs.org/api/fs.html#fsglobsyncpattern-options
 [http-proxy]: https://github.com/http-party/node-http-proxy
 [node --watch]: https://nodejs.org/api/cli.html#--watch
+[phoenix]: https://www.phoenixframework.org/
 [url]: https://developer.mozilla.org/en-US/docs/Web/API/URL

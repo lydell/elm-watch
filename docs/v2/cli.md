@@ -28,7 +28,7 @@ Only targets that are open in a browser are compiled. The rest are only type che
 
 You can switch compilation mode per target in the [browser UI](../ui/#the-browser-ui). elm-watch remembers your choice. `--debug` and `--optimize` set the mode for targets you haven’t switched in the browser.
 
-It restarts itself when `elm-watch.json` changes. Stop it with ctrl+c.
+It restarts itself when `elm-watch.json` changes. Stop it with <kbd>ctrl+c</kbd>.
 
 ## elm-watch make
 

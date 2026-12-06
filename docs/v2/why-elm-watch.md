@@ -14,7 +14,7 @@ nav_order: 1
 
 <!-- prettier-ignore-end -->
 
-Remember the first time you ran `elm make`? It’s super fast, has beautiful output, and is really stable. If most of your code is Elm, why complicate things with extra layers where things can go wrong? elm-watch tries to stay as close to that as possible.
+Remember the first time you ran `elm make`? It’s super fast, has beautiful output, and is really stable. If most of your code is Elm, why complicate things with extra tool layers where things can go wrong? elm-watch tries to stay as close to that as possible.
 
 And remember trying out Elm with `elm reactor`? Easy to get started with, but you quickly grew out of it? elm-watch tries to be a more powerful alternative to that as well.
 
@@ -24,13 +24,13 @@ And remember trying out Elm with `elm reactor`? Easy to get started with, but yo
 - [Hot reloading](../hot-reloading/) should never leave you wondering if it worked.
 - Elm’s lovely, colorful error messages are kept intact, and shown [one at a time](../ui/#one-error-at-a-time), in the terminal and in the browser.
 - There’s no extra cache. Elm already has one – `elm-stuff/` – and it’s all you need. (elm-watch even repairs `elm-stuff/` if `elm` gets interrupted at the wrong moment.)
-- Many apps stay fast, since only the apps open in a browser are compiled – most recently used first. The rest are only type checked with `elm make --output /dev/null`, which skips generating JS.
-- When you need to adjust Elm’s output, that’s a [`String -> String` function](../postprocess/) away. When you need more from the dev server, [wrap it](../javascript-api/#custom-server) with a few lines of plain Node.js.
+- Compilation stays fast, even if you have many apps. Only the apps open in a browser are compiled – most recently used first. The rest are only type checked with `elm make --output /dev/null`, which skips generating JS.
+- When you need to adjust Elm’s output, that’s a [`String -> String` function](../postprocess/) away. When you need more from the dev server, [wrap it](../javascript-api/#custom-server) with a few lines of plain Node.js code.
 - An extensive test suite covers both the CLI and hot reloading in the browser.
 
 ## Compared to a simple file watcher
 
-You could use any file watcher to run `elm make src/Main.elm --output build/main.js` when `.elm` files change. Can’t get much simpler, right? Here’s what elm-watch adds:
+You could use any file watcher to run `elm make src/Main.elm --output public/build/main.js` when `.elm` files change. Can’t get much simpler, right?
 
 - What happens when files change faster than `elm make` runs – like when you save a lot, refactor across files or switch git branches? The `elm make` calls might queue up and take a lot of extra time, or events might be dropped so you end up with outdated errors. elm-watch waits a few milliseconds after each change to let things settle, and if more files change while compiling, it runs _one_ new compilation.
 - When your project grows from `src/Main.elm` to also `src/Admin.elm`, a simple watcher command gets wasteful: Changing `src/AdminHelpers.elm` recompiles `src/Main.elm` too. elm-watch parses the `import`s of your Elm files to know which files affect which targets, and only recompiles what’s needed – the app you used most recently first.
@@ -56,9 +56,9 @@ elm-watch comes with what you need to get going with an Elm project, but don’t
 
 ### A minimal dev server
 
-elm-watch needs an HTTP server anyway: WebSockets connect via HTTP before switching to the WebSocket protocol. Since it’s there, it might as well serve your files – `Browser.application` needs a server, and serving `index.html` for all URLs is all it takes to make that work. CSS hot reloading comes along, since CSS is stateless and easy to reload reliably.
+elm-watch needs an HTTP server anyway: WebSockets connect via HTTP before switching to the WebSocket protocol. Since it’s there, it might as well serve your files – `Browser.application` needs a server, and serving `index.html` for all URLs is all it takes to make that work. CSS hot reloading pairs well, since CSS is stateless and easy to reload reliably.
 
-But that’s where it stops. The configuration is `"serve": "public"` rather than an object, on purpose, to not invite more options. I don’t want to drown in feature requests for the dev server – I want to focus on Elm. And I think it’s easier to write a little bit of code when you need more advanced things, than to read documentation about options: You can do anything, and debug it when it doesn’t work. Hence the [custom server](../javascript-api/#custom-server) option.
+But that’s where it stops. The configuration is `"serve": "public"` rather than an object, on purpose, to not invite more options. I think it’s easier to write a little bit of code when you need more advanced things, than to read documentation about options: You can do anything, and debug it when it doesn’t work. Hence the [custom server](../javascript-api/#custom-server) option.
 
 ### Only reloading what’s reliable
 

@@ -6,9 +6,9 @@ nav_order: 6
 
 # HTTPS
 
-I recommend plain `http://` for local development. Browsers treat `http://localhost` as secure, and I can’t remember a single time `https://` during development saved me from a bug – it mostly complicates things with certificates. But some web features only work on secure pages, for example when testing on your phone via the local network. Here’s how to get `https://` if you need it.
+I recommend plain `http://` for local development. Browsers treat `http://localhost` as secure, and I can’t remember a single time `https://` during development saved me from a bug – it mostly complicates things with certificates. But some web features only work on secure pages. Here’s how to get `https://` if you need it.
 
-elm-watch’s compiled JS connects to elm-watch’s WebSocket with `ws://` on `http://` pages, and with `wss://` on `https://` pages. (Browsers don’t allow `ws://` on `https://` pages.) elm-watch’s own server is plain HTTP, so on an `https://` page the WebSocket gets stuck at 🔌 until you set up one of these:
+elm-watch’s compiled JS connects to elm-watch’s WebSocket with `ws://` on `http://` pages, and with `wss://` on `https://` pages. (Browsers don’t allow `ws://` on `https://` pages.) elm-watch’s own server is plain HTTP, so on an `https://` page the WebSocket gets stuck at 🔌 until you set up one of the options below.
 
 ## Option 1: Give elm-watch an HTTPS server
 
@@ -59,10 +59,6 @@ If you already serve your page with your own HTTPS server (or a tunnel), proxy e
 2. Set `"webSocketUrl"` in [elm-watch.json](../elm-watch.json/) (or the `ELM_WATCH_WEBSOCKET_URL` [environment variable](../environment-variables/)) to that address, like `wss://dev.example.com/elm-watch`. Keep the `/elm-watch` path: elm-watch only accepts WebSocket connections on it (unless your proxy rewrites the path).
 
 The host of `"webSocketUrl"` is automatically [allowed](../server/#allowed-hosts). If your page is served on another host, add it to `"allowedHosts"` too.
-
-## Certificates
-
-How you get a certificate is up to you. Browsers warn about self-signed certificates, so you need to click past a warning the first time. [mkcert] creates certificates that your browsers trust, which avoids that.
 
 [https example]: https://github.com/lydell/elm-watch/tree/main/examples/https#readme
 [mkcert]: https://github.com/FiloSottile/mkcert

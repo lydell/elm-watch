@@ -19,7 +19,7 @@ Most projects upgrade in a couple of minutes, since `elm-watch init` updates you
 
 1. Make sure you have Node.js 22 or later (elm-watch 1 needed 16 or later).
 2. `npm install --save-dev elm-watch@latest`
-3. Run `npx elm-watch init`, or `npx elm-watch init --javascript` if your `elm-watch.json` has `"postprocess"`. See [Targets](#targets) and [Postprocess](#postprocess) below for what they do.
+3. Run `npx elm-watch init`, or `npx elm-watch init --javascript` if your `elm-watch.json` has `"postprocess"`. See [Targets](#targets) and [Postprocess](#postprocess) below for what they do. If you generated your `elm-watch.json`, update the generator, or switch to the JavaScript API instead.
 4. Read through the rest of this page for things that might affect you – especially [the server](#the-server), if you test on your phone, use a custom domain or run elm-watch in Docker.
 
 Browser tabs that were open with elm-watch 1 tell you to reload the page.
@@ -38,7 +38,7 @@ Targets now need `"type"` and `"elmJson"`. Until you’ve added them, elm-watch 
              "inputs": [
                  "src/Main.elm"
              ],
-             "output": "build/main.js"
+             "output": "public/build/main.js"
          }
      }
  }
@@ -53,7 +53,7 @@ elm-watch 1 used the closest `elm.json` to the inputs. Now each target says whic
 
 ## Postprocess
 
-`"postprocess"` in `elm-watch.json` is no longer supported – it is an error. Instead, use the [JavaScript API](../javascript-api/), where each target can have a [postprocess](../postprocess/) function. That’s both simpler and more flexible: No commands reading stdin and writing stdout, no `elm-watch-node` and no worker threads – just a function from code to code.
+`"postprocess"` in `elm-watch.json` is no longer supported – it is an error. Instead, use the [JavaScript API](../javascript-api/), where each target can have a [postprocess](../postprocess/) function. That’s both simpler and more flexible: No commands reading stdin and writing stdout, no special `elm-watch-node` and no worker threads – just a function from code to code.
 
 Run `elm-watch init --javascript` (or `--typescript`) to switch. It creates an `elm-watch.mjs` (or `elm-watch.mts`) file next to your `elm-watch.json`, with all your targets and options. It also adds `"type"` and `"elmJson"` to the targets, as described in [Targets](#targets). Then it removes `elm-watch.json`.
 
@@ -62,7 +62,7 @@ Your `"postprocess"` becomes a `postprocessFor` function at the bottom of the fi
 - If you used `elm-watch-node`, it imports your postprocess file and calls it with the same arguments as elm-watch 1 did.
 - If you used another command, it spawns your command and passes the code via stdin and stdout, just like elm-watch 1 did.
 
-That works, but take the opportunity to simplify. Move your postprocess code into the new file, using the new signature:
+That works, but take the opportunity to simplify. Move your postprocess code into the new file (to keep everything together), using the new signature:
 
 ```js
 // elm-watch 1 (elm-watch-node):
@@ -103,7 +103,7 @@ The same goes for running elm-watch in Docker or a virtual machine: `127.0.0.1` 
 
 ### Allowed hosts
 
-elm-watch now checks the `Host` and `Origin` headers of requests and WebSocket connections, to protect against DNS rebinding and against other web sites connecting to elm-watch. `localhost`, `*.localhost`, `*.local` and IP addresses that can’t be on the public internet are always allowed, so you probably don’t need to do anything.
+elm-watch now checks the `Host` and `Origin` headers of requests and WebSocket connections, to protect against DNS rebinding attacks and against other web sites connecting to elm-watch. `localhost`, `*.localhost`, `*.local` and IP addresses that can’t be on the public internet are always allowed, so you probably don’t need to do anything.
 
 If you use a custom domain, for example via `/etc/hosts`, add it to `"allowedHosts"` in `elm-watch.json` or to the `ELM_WATCH_ALLOWED_HOSTS` environment variable. elm-watch tells you which host to add when it rejects a connection. See [Allowed hosts](../server/#allowed-hosts).
 
@@ -113,6 +113,8 @@ Pages opened via `file://` can no longer connect to elm-watch’s WebSocket. Ser
 
 elm-watch 1.1 and later ran an HTTPS server next to the HTTP server, with a self-signed certificate. That’s gone. On `https://` pages, the WebSocket gets stuck at 🔌 until you set up HTTPS yourself – see [HTTPS](../https/). For example, you can pass an HTTPS server to the JavaScript API, or put a proxy in front of elm-watch and set `"webSocketUrl"`.
 
+Note: If you made your computer trust elm-watch 1’s certificate, remove it – everyone had the same one, so it isn’t secret.
+
 ## Environment variables
 
 - `ELM_WATCH_EXIT_ON_STDIN_END` is gone. With the JavaScript API, use the `signal` option instead – see [Stopping elm-watch](../javascript-api/#stopping-elm-watch) for an example that exits when stdin ends.
@@ -121,14 +123,13 @@ elm-watch 1.1 and later ran an HTTPS server next to the HTTP server, with a self
 
 ## Hot reloading
 
-- In `--optimize` mode, elm-watch now always reloads the page instead of hot reloading. That mode is for trying out what you’ll ship, not for developing.
-- Hot reloading requires elm/core 1.0.3 or later. elm-watch tells you if your `elm.json` has an older version.
+- In `--optimize` mode, elm-watch now always reloads the page instead of hot reloading. That mode is for trying out what you’ll ship, not for developing. Hot reloading `--optimize` mode required lots of extra code, and a new edge case that wasn’t solvable made me ditch it completely.
 
 ## Errors
 
-elm-watch now shows one error at a time, both in the terminal and in the browser’s error overlay, with keyboard shortcuts for moving between errors and opening them in your editor. Press a to show all errors at once, like before. Logs (when the output isn’t a terminal, like in CI) still contain all errors. See [One error at a time](../ui/#one-error-at-a-time).
+elm-watch now shows one error at a time, both in the terminal and in the browser’s error overlay, with keyboard shortcuts for moving between errors and opening them in your editor. Press <kbd>a</kbd> to show all errors at once, like before. Logs (when the output isn’t a terminal, like in CI) still contain all errors. See [One error at a time](../ui/#one-error-at-a-time).
 
-elm-watch 1.2.8 adjusted error locations for Elm 0.19.2, which reports columns off by one. elm-watch 2 doesn’t. Elm 0.19.3 fixes the bug, so upgrade Elm if you’re on 0.19.2.
+elm-watch 1.2.8 adjusted error locations for Elm 0.19.2, which reports columns off by one. elm-watch 2 doesn’t. Elm 0.19.3 fixes the bug, so upgrade Elm if you’re on 0.19.2. If a newer Elm version has deal-breaking bugs, go back to the trusty old 0.19.1.
 
 ## The browser UI
 

@@ -14,14 +14,14 @@ nav_order: 1
 
 <!-- prettier-ignore-end -->
 
-elm-watch compiles your Elm code to a JS file, just like `elm make src/Main.elm --output build/Main.js`. This page is about how to use that file. It works the same with elm-watch and with plain `elm make`.
+elm-watch compiles your Elm code to a JS file, just like `elm make src/Main.elm --output public/build/main.js`. This page is about how to use that file. It works the same with elm-watch and with plain `elm make`.
 
 ## In the browser
 
 Load the file with a plain `<script>` tag:
 
 ```html
-<script src="/build/Main.js"></script>
+<script src="/build/main.js"></script>
 ```
 
 It creates a global variable called `Elm`, with your apps in it:
@@ -41,7 +41,7 @@ If your Elm module is called `Main`, start it with `Elm.Main.init()`. If the mod
 - `flags`: If your program takes flags (the first parameter of your Elm `init` function), pass them here.
 - `node`: The DOM node that Elm takes over, for programs that need one.
 
-Leave out properties that your program doesn’t need – or the whole object, if it needs neither. (`Html` means a `main` that is just `Html`, without `Browser`.)
+You can leave out properties that aren’t needed for your program, and the entire object if none of them are needed. Which ones can be used depends on the program type:
 
 | Program               | `flags`  | `node`                   |
 | --------------------- | -------- | ------------------------ |

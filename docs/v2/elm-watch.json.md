@@ -14,7 +14,7 @@ nav_order: 2
 
 <!-- prettier-ignore-end -->
 
-The `elm-watch` command uses the closest `elm-watch.json` up the directory tree. You can have a single `elm-watch.json` for several apps with different `elm.json` files – each target says which `elm.json` it uses. Create one with `elm-watch init`.
+The `elm-watch` command uses the closest `elm-watch.json` up the directory tree. Create one with `elm-watch init`.
 
 Need to compute your targets, [postprocess](../postprocess/) Elm’s output or customize the server? Use the [JavaScript API](../javascript-api/) instead.
 
@@ -74,7 +74,7 @@ Globs (like `"src/Pages/*.elm"`) are not supported. Use the [JavaScript API](../
 
 ## Package targets
 
-A target with `"type": "package"` type checks an Elm package, like running `elm make` without arguments: The modules in `"exposed-modules"`, and everything they import, are type checked. Package targets have no inputs and no output, so they don’t show up in the browser – only in the terminal. An `elm.json` used by a package target can’t be used by any other target.
+A target with `"type": "package"` type checks an Elm package, like running `elm make` without arguments. That type checks all modules in `"exposed-modules"`, and everything they import. Package targets have no inputs and no output, so they don’t show up in the browser – only in the terminal. An `elm.json` used by a package target can’t be used by any other target.
 
 To try out your package in the browser while developing it, make an example application with its own `elm.json`, with `"source-directories": ["src", "../src"]`. Then both the package and the example are recompiled when you change the package:
 
@@ -100,7 +100,7 @@ To try out your package in the browser while developing it, make an example appl
 
 ## Lamdera compiler
 
-The [Lamdera] compiler can compile regular Elm apps too – you don’t need to use Lamdera’s backend or packages. It comes with improvements to elm/core, elm/browser and elm/virtual-dom, such as built-in [hot reloading](../hot-reloading/#the-lamdera-compiler). Install it with `npm install --save-dev lamdera`, and set `"compiler": "lamdera"`:
+The [Lamdera] compiler can compile regular Elm apps too – you don’t need to use Lamdera’s backend. It comes with improvements to elm/core, elm/browser and elm/virtual-dom, such as built-in [hot reloading](../hot-reloading/#the-lamdera-compiler). Install it with `npm install --save-dev lamdera`, and set `"compiler": "lamdera"`:
 
 <!-- prettier-ignore -->
 ```json
@@ -113,7 +113,7 @@ The [Lamdera] compiler can compile regular Elm apps too – you don’t need to 
             "inputs": [
                 "src/Main.elm"
             ],
-            "output": "build/main.js"
+            "output": "public/build/main.js"
         }
     }
 }

@@ -20,7 +20,6 @@ When you save an Elm file, elm-watch compiles it and sends the new code to the b
 - All `Program` types are supported, and elm-watch does as well as it can with all kinds of changes: `init` (and flags), `update`, `view`, `subscriptions` and ports.
 - When a change can’t be hot reloaded, elm-watch reloads the page for you, and tells you why in the browser console.
 - In `--optimize` mode, elm-watch always reloads the page. That mode is for trying out what you’ll ship, not for developing.
-- You need elm/core 1.0.3 or later. elm-watch tells you if your `elm.json` has an older version.
 
 ## When the page is reloaded
 
@@ -33,7 +32,7 @@ To detect changes to `Model`, elm-watch runs the new `init` function, and compar
 - You added, removed or renamed a field in a record. elm-watch reloads the page, since the model and functions aren’t compatible.
 - You changed a type, like from `Int` to `String`. elm-watch reloads the page.
 
-What elm-watch can’t detect: Say you change `Maybe Int` to `Maybe String`, but `init` always starts with `Nothing`. elm-watch has no clue about the change! But if `view` then throws an error, elm-watch catches it and reloads the page, so you don’t waste time in a broken app.
+What elm-watch can’t detect: Say you change `Maybe Int` to `Maybe String`, but `init` always starts with `Nothing`. elm-watch has no clue about the change! But if `view` throws an error during the hot reload, elm-watch catches it and reloads the page, so you don’t waste time in a broken app.
 
 elm-watch also reloads the page when:
 
@@ -55,7 +54,10 @@ To make the compiled JS hot reloadable, elm-watch adjusts it with regex replacem
 
 When you compile with the [Lamdera compiler](../elm-watch.json/#lamdera-compiler), the compiled code has hot reloading built in (`Elm.hot`), in Lamdera’s versions of elm/core, elm/browser and elm/virtual-dom. (Those come from the `hot-reload-stop` branches of [lydell/core], [lydell/browser] and [lydell/virtual-dom], which you can also use with the regular Elm compiler.) elm-watch detects `Elm.hot` and uses it instead of adjusting the compiled JS. elm-watch still decides when a full page reload is needed, in the same way as described above.
 
+The biggest win of using the Lamdera compiler (or my forked packages, manually) is that you get a [safer virtual DOM].
+
 [elm-hot]: https://github.com/klazuka/elm-hot
 [lydell/browser]: https://github.com/lydell/browser/tree/hot-reload-stop
 [lydell/core]: https://github.com/lydell/core/tree/hot-reload-stop
 [lydell/virtual-dom]: https://github.com/lydell/virtual-dom/tree/hot-reload-stop
+[safer virtual DOM]: https://github.com/lydell/elm-safe-virtual-dom
