@@ -153,7 +153,8 @@ process.exitCode = await elmWatch({
       })
       .on("upgrade", (request, socket, head) => {
         // Vite handles its own WebSocket connections (via `hmr.server` above).
-        if (request.url?.startsWith("/elm-watch?") === true) {
+        // elm-watch’s WebSocket URLs look like `/elm-watch/123?…`.
+        if (request.url?.startsWith("/elm-watch") === true) {
           onUpgrade(request, socket, head);
         }
       }),
