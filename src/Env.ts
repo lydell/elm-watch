@@ -54,6 +54,17 @@ export const ELM_WATCH_ALLOWED_HOSTS = "ELM_WATCH_ALLOWED_HOSTS";
 // Type: Check if "1".
 export const WATCH_REPORT_DEPENDENCIES = "WATCH_REPORT_DEPENDENCIES";
 
+// Set by GitHub Actions (and Gitea/Forgejo Actions). `elm-watch make` then
+// also prints errors as workflow commands, so they show up as annotations on
+// the code. See GitHubAnnotations.ts.
+// Type: Check if "true".
+export const GITHUB_ACTIONS = "GITHUB_ACTIONS";
+
+// Set by GitHub Actions: The repository root. Annotation file paths must be
+// relative to it.
+// Type: Absolute path.
+export const GITHUB_WORKSPACE = "GITHUB_WORKSPACE";
+
 // If the `ELM_WATCH_OPEN_EDITOR` takes this long, it is killed.
 // Type: Number.
 export const __ELM_WATCH_OPEN_EDITOR_TIMEOUT_MS =

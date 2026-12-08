@@ -40,6 +40,10 @@ Compiles all targets once, and exits. The output is exactly what `elm make` prod
 
 The exit code is 1 if there are any errors.
 
+### GitHub Actions
+
+When run in GitHub Actions, `elm-watch make` also reports errors as annotations. They show up on the code in the “Files changed” tab of pull requests, and in the summary of the run. You don’t need to set anything up. GitHub keeps at most 10 error annotations per step. The log always has all errors.
+
 ## Target names
 
 By default, all targets are compiled. Pass target names to only compile some. Names are matched by substring: `elm-watch hot app 🇸🇪` compiles only targets whose names contain “app” or “🇸🇪”.

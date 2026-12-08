@@ -144,12 +144,7 @@ type FancyErrorLocation =
       theElmWatchStuffJsonPath: ElmWatchStuffJsonPath;
     }
   | TargetLocation
-  | {
-      tag: "FileWithLineAndColumn";
-      file: AbsolutePath;
-      line: number;
-      column: number;
-    }
+  | FileWithLineAndColumn
   | {
       tag: "FileOnly";
       file: AbsolutePath;
@@ -201,16 +196,21 @@ export type ErrorLocation =
       tag: "FileOnly";
       file: AbsolutePath;
     }
-  | {
-      tag: "FileWithLineAndColumn";
-      file: AbsolutePath;
-      line: number;
-      column: number;
-    }
+  | FileWithLineAndColumn
   | {
       tag: "Target";
       targetName: TargetName;
     };
+
+type FileWithLineAndColumn = {
+  tag: "FileWithLineAndColumn";
+  file: AbsolutePath;
+  line: number;
+  column: number;
+  // Where the problem ends (Elm errors only). Only used for GitHub Actions
+  // annotations, so it is not sent to the browser.
+  end?: { line: number; column: number };
+};
 
 const fancyError =
   (title: string, location: FancyErrorLocation) =>
@@ -313,6 +313,16 @@ export function getErrorLocation(
   errorTemplate: ErrorTemplate,
 ): ErrorLocation | undefined {
   return errorTemplate(DEFAULT_COLUMNS, (piece) => piece.text).location;
+}
+
+export function toPlainParts(
+  errorTemplate: ErrorTemplate,
+): Omit<ErrorTemplateData, "collapsedContent"> {
+  const { title, location, content } = errorTemplate(
+    DEFAULT_COLUMNS,
+    (piece) => piece.text,
+  );
+  return { title, location, content };
 }
 
 export function toPlainString(errorTemplate: ErrorTemplate): string {
@@ -454,11 +464,17 @@ function withRelativeFile(
   | Extract<ErrorLocation, { tag: "Target" }> {
   switch (location.tag) {
     case "FileOnly":
-    case "FileWithLineAndColumn":
       return {
         ...location,
         relativeFile: relativeErrorFile(pathsRelativeTo, location.file),
       };
+    case "FileWithLineAndColumn": {
+      const { end: _end, ...rest } = location;
+      return {
+        ...rest,
+        relativeFile: relativeErrorFile(pathsRelativeTo, location.file),
+      };
+    }
     case "Target":
       return location;
   }
@@ -1061,6 +1077,7 @@ export function elmMakeProblem(
       file: filePath,
       line: problem.region.start.line,
       column: problem.region.start.column,
+      end: problem.region.end,
     })`
 ${text(extraError ?? "")}
 

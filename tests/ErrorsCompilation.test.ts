@@ -8,6 +8,8 @@ import { ElmWatchStuffJson } from "../src/ElmWatchStuffJson.ts";
 import {
   __ELM_WATCH_EXIT_ON_ERROR,
   __ELM_WATCH_MAX_PARALLEL,
+  GITHUB_ACTIONS,
+  GITHUB_WORKSPACE,
   NO_COLOR,
 } from "../src/Env.ts";
 import * as Errors from "../src/Errors.ts";
@@ -936,6 +938,50 @@ describe("errors", () => {
 
         Compilation finished in 123 ms.
       `);
+    });
+
+    test("CI scenario – GitHub Actions annotations", async () => {
+      const env = {
+        ...process.env,
+        ...TEST_ENV,
+        // Annotations never have colors.
+        [GITHUB_ACTIONS]: "true",
+        [GITHUB_WORKSPACE]: fixtureDir("ci"),
+      };
+      const onlyAnnotations = (output: string): string =>
+        output
+          .split("\n")
+          .filter((line) => line.startsWith("::"))
+          .join("\n");
+
+      // Elm errors: File, line and column, with end.
+      expect(
+        onlyAnnotations(
+          await run("ci", [], {
+            env,
+            isTTY: false,
+            originalStdout: true,
+            elmWatchOptions: await ciOptions(),
+          }),
+        ),
+      ).toMatchInlineSnapshot(`
+        ::error file=src/Admin.elm,line=8,col=15,endLine=8,endColumn=27,title=TYPE MISMATCH::The 1st argument to \`text\` is not what I expect:%0A%0A8|     Html.text Shared.greet "Admin"%0A                 ^^^^^^^^^^^^%0AThis \`greet\` value is a:%0A%0A    String -> String%0A%0ABut \`text\` needs the 1st argument to be:%0A%0A    String
+        ::error file=src/Admin.elm,line=8,col=5,endLine=8,endColumn=14,title=TOO MANY ARGS::The \`text\` function expects 1 argument, but it got 2 instead.%0A%0A8|     Html.text Shared.greet "Admin"%0A       ^^^^^^^^^%0AAre there any missing commas? Or missing parentheses?
+      `);
+
+      // Target errors: No file.
+      expect(
+        onlyAnnotations(
+          await run("ci", [], {
+            env,
+            isTTY: false,
+            originalStdout: true,
+            elmWatchOptions: await ciOptions("postprocess-error"),
+          }),
+        ),
+      ).toMatchInlineSnapshot(
+        `::error title=POSTPROCESS ERROR::Target: postprocess-error%0A%0AI ran your postprocess function for this target.%0A%0AIt threw an error:%0A%0A"Postprocess failed"`,
+      );
     });
   });
 

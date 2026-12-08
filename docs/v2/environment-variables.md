@@ -15,6 +15,7 @@ Environment variables take precedence over [elm-watch.json](../elm-watch.json/) 
 | `ELM_WATCH_ALLOWED_HOSTS` | Comma separated hosts, added to `allowedHosts`. Invalid hosts are ignored. See [Allowed hosts](../server/#allowed-hosts). |
 | `ELM_WATCH_WEBSOCKET_URL` | Overrides `webSocketUrl`. Ignored if invalid. |
 | `NO_COLOR` | Disables colored output in the terminal. |
+| `GITHUB_ACTIONS` | Set by GitHub Actions. Makes `elm-watch make` report errors as [annotations](../cli/#github-actions). Use `GITHUB_ACTIONS= elm-watch make` to turn that off. |
 
 With the JavaScript API, environment variables are read from the `env` option, which defaults to `process.env`. To ignore one, leave it out:
 

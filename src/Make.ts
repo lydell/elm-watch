@@ -1,6 +1,7 @@
 import * as Compile from "./Compile.ts";
 import type { Env } from "./Env.ts";
 import { getSnapshot } from "./ExternalErrors.ts";
+import { gitHubAnnotations } from "./GitHubAnnotations.ts";
 import { bold, printDurationMs } from "./Helpers.ts";
 import { isNonEmptyArray } from "./NonEmptyArray.ts";
 import type { Project } from "./Project.ts";
@@ -92,6 +93,13 @@ export async function run(
   terminal.withSynchronizedOutput(() => {
     if (failed) {
       Compile.printErrors(terminal, errors);
+      for (const annotation of gitHubAnnotations(
+        env,
+        terminal.config.pathsRelativeTo,
+        errors,
+      )) {
+        terminal.write(annotation);
+      }
     }
 
     const duration = getNow().getTime() - startTimestamp;
