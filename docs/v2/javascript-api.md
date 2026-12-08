@@ -217,7 +217,7 @@ process.exitCode = await elmWatch({
 ```
 
 - `onRequest` handles regular HTTP requests: It serves the [dev server](../server/)’s files (or a page telling you how to enable it). Wrap it to handle some requests yourself.
-- `onUpgrade` handles WebSocket connections. elm-watch’s WebSockets never connect if you forget `.on("upgrade", onUpgrade)`. If your project has its own WebSockets, wrap it to handle those too.
+- `onUpgrade` handles WebSocket connections. elm-watch’s WebSockets never connect if you forget `.on("upgrade", onUpgrade)`. elm-watch’s WebSocket URLs always start with `/elm-watch` (what comes after can change). If your project has its own WebSockets, pass the URLs starting with `/elm-watch` to `onUpgrade`, and handle the rest yourself – see the [Vite in-process example](https://github.com/lydell/elm-watch/tree/main/examples/vite-in-process#readme).
 - `isAllowedHost(request)` (shown in the example below) tells if a request is for one of the [allowed hosts](../server/#allowed-hosts). `onRequest` and `onUpgrade` check that for you, but if you handle some requests yourself, use it to protect them against [DNS rebinding] too.
 - You don’t need to add `.on("error", ...)` – elm-watch does that for you.
 
