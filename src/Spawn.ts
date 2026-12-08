@@ -3,7 +3,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as Codec from "tiny-decoders";
 
-import type { Env } from "./Env.ts";
+import { __ELM_WATCH_SKIP_NODE_MODULES_BIN, type Env } from "./Env.ts";
 import { toError } from "./Helpers.ts";
 import { IS_WINDOWS } from "./IsWindows.ts";
 import type { AbsolutePath } from "./Types.ts";
@@ -339,13 +339,73 @@ export function windowsShellCommand(
   };
 }
 
+// Puts `node_modules/.bin` in `root` and all its parent directories first in
+// PATH (the closest first), like npx and npm scripts do. That way a locally
+// installed `elm` (for example from npm) is used even when elm-watch is run
+// some other way, such as `node elm-watch.mjs` with the JavaScript API.
+// Directories that don’t exist are left out. `platformPath` and `isDirectory`
+// can be swapped out to test this on any platform.
+export function prependNodeModulesBins(
+  env: Env,
+  root: AbsolutePath,
+  isWindows: boolean = IS_WINDOWS,
+  platformPath: path.PlatformPath = path,
+  isDirectory: (dir: string) => boolean = isDirectoryOnDisk,
+): Env {
+  if (env[__ELM_WATCH_SKIP_NODE_MODULES_BIN] !== undefined) {
+    return env;
+  }
+
+  const dirs: Array<string> = [];
+  let dir: string = root;
+  for (;;) {
+    const bin = platformPath.join(dir, "node_modules", ".bin");
+    if (isDirectory(bin)) {
+      dirs.push(bin);
+    }
+    const parent = platformPath.dirname(dir);
+    if (parent === dir) {
+      break;
+    }
+    dir = parent;
+  }
+
+  if (dirs.length === 0) {
+    return env;
+  }
+
+  // On Windows, the variable is usually called `Path`. Update the one that
+  // Node.js (and `findOnWindowsPath`) uses.
+  const key = isWindows ? (getWindowsEnvKey(env, "PATH") ?? "Path") : "PATH";
+  const existing = env[key];
+  return {
+    ...env,
+    [key]: [
+      ...dirs,
+      ...(existing === undefined || existing === "" ? [] : [existing]),
+    ].join(platformPath.delimiter),
+  };
+}
+
+function isDirectoryOnDisk(dir: string): boolean {
+  try {
+    return fs.statSync(dir).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
 // Environment variables are case insensitive on Windows. Node.js sorts the
 // keys and uses the first match, so do the same here.
 function getWindowsEnv(env: Env, name: string): string | undefined {
-  const key = Object.keys(env)
-    .sort()
-    .find((key2) => key2.toUpperCase() === name);
+  const key = getWindowsEnvKey(env, name);
   return key === undefined ? undefined : env[key];
+}
+
+function getWindowsEnvKey(env: Env, name: string): string | undefined {
+  return Object.keys(env)
+    .sort()
+    .find((key) => key.toUpperCase() === name);
 }
 
 // Like `which`, but for Windows only. We only ever spawn `elm` and `lamdera`,

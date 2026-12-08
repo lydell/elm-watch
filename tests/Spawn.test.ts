@@ -4,10 +4,11 @@ import * as os from "os";
 import * as path from "path";
 import { afterEach, describe, expect, test } from "vitest";
 
-import type { Env } from "../src/Env.ts";
+import { __ELM_WATCH_SKIP_NODE_MODULES_BIN, type Env } from "../src/Env.ts";
 import { IS_WINDOWS } from "../src/IsWindows.ts";
 import {
   findOnWindowsPath,
+  prependNodeModulesBins,
   windowsEscape,
   windowsShellCommand,
 } from "../src/Spawn.ts";
@@ -26,6 +27,73 @@ function find(env: Env, files: Array<string>): string | undefined {
     fileSet.has(file),
   );
 }
+
+describe("prependNodeModulesBins", () => {
+  function prepend(
+    env: Env,
+    root: string,
+    dirs: Array<string>,
+    isWindows = false,
+  ): Env {
+    const dirSet = new Set(dirs);
+    return prependNodeModulesBins(
+      env,
+      markAsAbsolutePath(root),
+      isWindows,
+      isWindows ? path.win32 : path.posix,
+      (dir) => dirSet.has(dir),
+    );
+  }
+
+  test("closest first, only existing, before PATH", () => {
+    expect(
+      prepend({ PATH: "/usr/bin:/bin", OTHER: "kept" }, "/a/b/c", [
+        "/a/b/c/node_modules/.bin",
+        "/a/node_modules/.bin",
+        "/node_modules/.bin",
+      ]),
+    ).toStrictEqual({
+      PATH: "/a/b/c/node_modules/.bin:/a/node_modules/.bin:/node_modules/.bin:/usr/bin:/bin",
+      OTHER: "kept",
+    });
+  });
+
+  test("no node_modules/.bin: env unchanged", () => {
+    const env = { PATH: "/usr/bin" };
+    expect(prepend(env, "/a/b", [])).toBe(env);
+  });
+
+  test("missing or empty PATH", () => {
+    expect(prepend({}, "/a", ["/a/node_modules/.bin"])).toStrictEqual({
+      PATH: "/a/node_modules/.bin",
+    });
+    expect(prepend({ PATH: "" }, "/a", ["/a/node_modules/.bin"])).toStrictEqual(
+      { PATH: "/a/node_modules/.bin" },
+    );
+  });
+
+  test("Windows: updates the PATH-like variable Node.js uses", () => {
+    expect(
+      prepend(
+        { Path: "C:\\bin", PATHEXT: ".EXE" },
+        "C:\\project\\sub",
+        ["C:\\project\\node_modules\\.bin"],
+        true,
+      ),
+    ).toStrictEqual({
+      Path: "C:\\project\\node_modules\\.bin;C:\\bin",
+      PATHEXT: ".EXE",
+    });
+    expect(
+      prepend({}, "C:\\project", ["C:\\project\\node_modules\\.bin"], true),
+    ).toStrictEqual({ Path: "C:\\project\\node_modules\\.bin" });
+  });
+
+  test("turned off in tests", () => {
+    const env = { PATH: "/usr/bin", [__ELM_WATCH_SKIP_NODE_MODULES_BIN]: "" };
+    expect(prepend(env, "/a", ["/a/node_modules/.bin"])).toBe(env);
+  });
+});
 
 describe("findOnWindowsPath", () => {
   test("not found", () => {

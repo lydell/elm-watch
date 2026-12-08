@@ -1,14 +1,22 @@
+import * as fs from "fs";
 import * as path from "path";
 import { describe, expect, test } from "vitest";
 
-import type { Env } from "../src/Env.ts";
+import { __ELM_WATCH_SKIP_NODE_MODULES_BIN, type Env } from "../src/Env.ts";
 import * as Errors from "../src/Errors.ts";
 import {
+  fixtureDir,
   run,
+  runAbsolute,
   runWithBadElmBin,
   runWithBadElmBinAndWrittenError,
 } from "./ErrorsHelpers.ts";
-import { clean, stringSnapshotSerializer, TEST_ENV } from "./Helpers.ts";
+import {
+  clean,
+  prependPATH,
+  stringSnapshotSerializer,
+  TEST_ENV,
+} from "./Helpers.ts";
 
 expect.addSnapshotSerializer(stringSnapshotSerializer);
 
@@ -37,9 +45,8 @@ describe("errors", () => {
 
         Is Elm installed?
 
-        Note: If you have installed Elm locally (for example using npm or elm-tooling),
-        execute elm-watch using npx to make elm-watch automatically pick up that local
-        installation: ⧙npx elm-watch⧘
+        Note: I look in node_modules/.bin first (in the project root and all its parent
+        folders), so installing Elm locally with npm works too.
       `);
     });
 
@@ -66,15 +73,57 @@ describe("errors", () => {
 
         Is the Lamdera compiler installed? You asked for it with "compiler": "lamdera".
 
-        Note: If you have installed Lamdera locally (for example using npm), execute
-        elm-watch using npx to make elm-watch automatically pick up that local
-        installation: ⧙npx elm-watch⧘
+        Note: I look in node_modules/.bin first (in the project root and all its parent
+        folders), so installing Lamdera locally with npm works too.
+      `);
+    });
+
+    test("elm in node_modules/.bin is used before PATH", async () => {
+      const dir = fixtureDir("valid");
+      const binDir = path.join(dir, "node_modules", ".bin");
+      fs.mkdirSync(binDir, { recursive: true });
+      fs.writeFileSync(
+        path.join(binDir, "elm"),
+        `#!/usr/bin/env node\nprocess.stderr.write("Fake elm from node_modules/.bin\\n");\nprocess.exitCode = 2;\n`,
+        { mode: 0o755 },
+      );
+      // Creates `elm.cmd` on Windows. The returned PATH is not used: PATH has
+      // the real `elm`, which should lose.
+      prependPATH(binDir);
+      expect(
+        await runAbsolute(dir, ["make", "app"], {
+          env: {
+            ...process.env,
+            ...TEST_ENV,
+            [__ELM_WATCH_SKIP_NODE_MODULES_BIN]: undefined,
+          },
+        }),
+      ).toMatchInlineSnapshot(`
+        ⧙── UNEXPECTED ELM OUTPUT ────────────────────────────────────────────── ⧘elm.json
+
+        I tried to make sure all packages are installed by running the following commands:
+
+        cd /Users/you/project/tests/fixtures/errors/valid
+        elm make --output=/dev/null elm.json/ElmWatchNonExistentFile.elm
+
+        The file is not supposed to exist, so I expected it to exit 1 with
+        a FILE NOT FOUND error (success), or with another error I can recognize
+        (using regex) on stderr.
+
+        ⧙But it exited like this:⧘
+
+        exit 2
+        Fake elm from node_modules/.bin
       `);
     });
 
     test("undefined PATH", async () => {
       expect(
-        (await run("valid", ["make", "app"], { env: {} }))
+        (
+          await run("valid", ["make", "app"], {
+            env: { [__ELM_WATCH_SKIP_NODE_MODULES_BIN]: "" },
+          })
+        )
           // Windows has several PATH-like variables (see `printPATHWindows`).
           .replace(
             "because I can't find any PATH-like environment variables!",
@@ -89,9 +138,8 @@ describe("errors", () => {
 
         Is Elm installed?
 
-        Note: If you have installed Elm locally (for example using npm or elm-tooling),
-        execute elm-watch using npx to make elm-watch automatically pick up that local
-        installation: ⧙npx elm-watch⧘
+        Note: I look in node_modules/.bin first (in the project root and all its parent
+        folders), so installing Elm locally with npm works too.
       `);
     });
 

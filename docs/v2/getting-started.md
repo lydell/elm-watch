@@ -21,7 +21,7 @@ Already have an app built with webpack, Vite or similar? See [Using elm-watch wi
 npm install --save-dev elm-watch
 ```
 
-You need to install [Elm itself][elm-guide-install] separately (in whatever way you prefer), and Node.js 22 or newer.
+You need to install [Elm itself][elm-guide-install] separately (in whatever way you prefer), and Node.js 22 or newer. If you install Elm with npm (`npm install --save-dev elm`), elm-watch uses that one, even if you have another Elm installed globally: It looks in `node_modules/.bin` (next to `elm-watch.json` and in all parent folders) before `PATH`.
 
 Don’t have an Elm project yet? Create one with `elm init`.
 

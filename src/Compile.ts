@@ -186,6 +186,7 @@ export function installDependencies(
         compiler,
         elmJsonPath,
         env,
+        root: project.root,
         getNow,
       });
       currentKill = kill;
@@ -770,6 +771,7 @@ type RunModeWithExtraData =
 
 export async function handleOutputAction({
   env,
+  root,
   terminal,
   getNow,
   runMode,
@@ -777,6 +779,7 @@ export async function handleOutputAction({
   action,
 }: {
   env: Env;
+  root: AbsolutePath;
   terminal: Terminal;
   getNow: GetNow;
   runMode: RunModeWithExtraData;
@@ -787,6 +790,7 @@ export async function handleOutputAction({
     case "NeedsElmMake": {
       const promise = compileOneOutput({
         env,
+        root,
         terminal,
         getNow,
         runMode,
@@ -813,6 +817,7 @@ export async function handleOutputAction({
         case "hot":
           await typecheck({
             env,
+            root,
             terminal,
             getNow,
             compiler: action.compiler,
@@ -828,6 +833,7 @@ export async function handleOutputAction({
     case "NeedsElmMakePackage":
       await typecheckPackage({
         env,
+        root,
         terminal,
         getNow,
         runMode: runMode.tag,
@@ -861,6 +867,7 @@ export async function handleOutputAction({
 
 async function compileOneOutput({
   env,
+  root,
   terminal,
   getNow,
   runMode,
@@ -871,6 +878,7 @@ async function compileOneOutput({
   total,
 }: {
   env: Env;
+  root: AbsolutePath;
   terminal: Terminal;
   getNow: GetNow;
   runMode: RunModeWithExtraData;
@@ -910,6 +918,7 @@ async function compileOneOutput({
       ),
     },
     env,
+    root,
     getNow,
   });
 
@@ -1345,6 +1354,7 @@ async function postprocessHelper({
 
 async function typecheckPackage({
   env,
+  root,
   terminal,
   getNow,
   runMode,
@@ -1355,6 +1365,7 @@ async function typecheckPackage({
   total,
 }: {
   env: Env;
+  root: AbsolutePath;
   terminal: Terminal;
   getNow: GetNow;
   runMode: RunMode;
@@ -1388,6 +1399,7 @@ async function typecheckPackage({
     inputs: [],
     outputPath: { tag: "NullOutputPath" },
     env,
+    root,
     getNow,
   });
 
@@ -1418,6 +1430,7 @@ async function typecheckPackage({
 
 async function typecheck({
   env,
+  root,
   terminal,
   getNow,
   compiler,
@@ -1428,6 +1441,7 @@ async function typecheck({
   webSocketToken,
 }: {
   env: Env;
+  root: AbsolutePath;
   terminal: Terminal;
   getNow: GetNow;
   compiler: Compiler;
@@ -1463,6 +1477,7 @@ async function typecheck({
     ),
     outputPath: { tag: "NullOutputPath" },
     env,
+    root,
     getNow,
   });
 

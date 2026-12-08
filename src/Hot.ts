@@ -646,6 +646,7 @@ const runCmd =
           for (const action of outputActions.actions) {
             Compile.handleOutputAction({
               env,
+              root: mutable.project.root,
               terminal,
               getNow,
               runMode: {

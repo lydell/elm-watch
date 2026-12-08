@@ -829,9 +829,8 @@ ${printPATH(command.options.env, IS_WINDOWS)}
 
 Is the Lamdera compiler installed? You asked for it with "compiler": "lamdera".
 
-Note: If you have installed Lamdera locally (for example using npm), execute
-elm-watch using npx to make elm-watch automatically pick up that local
-installation: ${bold("npx elm-watch")}
+Note: I look in node_modules/.bin first (in the project root and all its parent
+folders), so installing Lamdera locally with npm works too.
 `;
   }
 
@@ -842,9 +841,8 @@ ${printPATH(command.options.env, IS_WINDOWS)}
 
 Is Elm installed?
 
-Note: If you have installed Elm locally (for example using npm or elm-tooling),
-execute elm-watch using npx to make elm-watch automatically pick up that local
-installation: ${bold("npx elm-watch")}
+Note: I look in node_modules/.bin first (in the project root and all its parent
+folders), so installing Elm locally with npm works too.
 `;
 }
 

@@ -128,6 +128,15 @@ export const __ELM_WATCH_ELM_STUFF_LOCK_TIMEOUT_MS =
 export const __ELM_WATCH_WEBSOCKET_EVENT_SLEEP_MS =
   "__ELM_WATCH_WEBSOCKET_EVENT_SLEEP_MS";
 
+// elm-watch puts `node_modules/.bin` in the project root and all its parent
+// directories first in PATH when running `elm` (see `prependNodeModulesBins`
+// in Spawn.ts). The test fixture copies are inside the elm-watch repo, so that
+// would find the repo’s own `elm` instead of the fake ones the tests put on
+// PATH. Used in tests to turn that off.
+// Type: Check if defined and ignore value.
+export const __ELM_WATCH_SKIP_NODE_MODULES_BIN =
+  "__ELM_WATCH_SKIP_NODE_MODULES_BIN";
+
 // Used in tests to quickly fall back to the default theme.
 // Type: Number.
 export const __ELM_WATCH_QUERY_TERMINAL_TIMEOUT_MS =

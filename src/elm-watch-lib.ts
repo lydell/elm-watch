@@ -61,6 +61,8 @@ export function elmMake({
             writeToTemporaryDir: false,
           },
     env,
+    // The caller decides PATH via `env`.
+    root: undefined,
     getNow: () => new Date(),
   });
 }

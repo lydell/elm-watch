@@ -10,6 +10,7 @@ import { absoluteDirname } from "./PathHelpers.ts";
 import {
   type Command,
   type ExitReason,
+  prependNodeModulesBins,
   spawn,
   type SpawnResult,
   trackRunning,
@@ -77,6 +78,7 @@ export function make({
   inputs,
   outputPath,
   env,
+  root,
   getNow,
 }: {
   compiler: Compiler;
@@ -86,6 +88,9 @@ export function make({
   inputs: Array<Pick<InputPath, "tag" | "theInputPath">>;
   outputPath: LocalOutputPath;
   env: Env;
+  // Where to start looking for `node_modules/.bin` (see
+  // `prependNodeModulesBins`). `undefined` means only looking in PATH.
+  root: AbsolutePath | undefined;
   getNow: GetNow;
 }): {
   promise: Promise<RunElmMakeResult>;
@@ -106,11 +111,11 @@ export function make({
     ],
     options: {
       cwd,
-      env,
+      env: elmEnv(env, root),
     },
   };
 
-  const { promise, kill } = spawnElm(command, elmJsonPath, compiler);
+  const { promise, kill } = spawnElm(command, env, elmJsonPath, compiler);
 
   const handleSpawnResult = (spawnResult: SpawnResult): RunElmMakeResult => {
     switch (spawnResult.tag) {
@@ -169,33 +174,38 @@ export function make({
   };
 }
 
+function elmEnv(env: Env, root: AbsolutePath | undefined): Env {
+  return root === undefined ? env : prependNodeModulesBins(env, root);
+}
+
+// `env` is the environment without `node_modules/.bin` prepended, for the
+// commands run by ElmStuffRecovery (only `elm` gets the local binaries).
 function spawnElm(
   command: Command,
+  env: Env,
   elmJsonPath: ElmJsonPath,
   compiler: Compiler,
 ): { promise: Promise<SpawnResult>; kill: () => void } {
   let killed = false;
   let killSpawned: (() => void) | undefined;
-  const promise = ElmStuffRecovery.beforeElm(
-    elmJsonPath,
-    compiler,
-    command.options.env,
-  ).then(async (): Promise<SpawnResult> => {
-    if (killed) {
-      return { tag: "Killed", command };
-    }
-    const spawned = spawn(command);
-    killSpawned = spawned.kill;
-    const spawnResult = await spawned.promise;
-    await ElmStuffRecovery.afterElm(
-      elmJsonPath,
-      compiler,
-      spawnResult,
-      spawned.exited,
-      command.options.env,
-    );
-    return spawnResult;
-  });
+  const promise = ElmStuffRecovery.beforeElm(elmJsonPath, compiler, env).then(
+    async (): Promise<SpawnResult> => {
+      if (killed) {
+        return { tag: "Killed", command };
+      }
+      const spawned = spawn(command);
+      killSpawned = spawned.kill;
+      const spawnResult = await spawned.promise;
+      await ElmStuffRecovery.afterElm(
+        elmJsonPath,
+        compiler,
+        spawnResult,
+        spawned.exited,
+        env,
+      );
+      return spawnResult;
+    },
+  );
   // Exiting elm-watch waits for running commands. Make it wait for the
   // recovery too.
   trackRunning(promise);
@@ -407,11 +417,14 @@ export function install({
   compiler,
   elmJsonPath,
   env,
+  root,
   getNow,
 }: {
   compiler: Compiler;
   elmJsonPath: ElmJsonPath;
   env: Env;
+  // See `make`.
+  root: AbsolutePath;
   getNow: GetNow;
 }): {
   promise: Promise<ElmInstallResult>;
@@ -425,11 +438,11 @@ export function install({
     args: ["make", `--output=/dev/null`, nonExistentFile],
     options: {
       cwd: absoluteDirname(elmJsonPath),
-      env,
+      env: elmEnv(env, root),
     },
   };
 
-  const { promise, kill } = spawnElm(command, elmJsonPath, compiler);
+  const { promise, kill } = spawnElm(command, env, elmJsonPath, compiler);
 
   const handleSpawnResult = (spawnResult: SpawnResult): ElmInstallResult => {
     switch (spawnResult.tag) {

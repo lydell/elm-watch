@@ -60,6 +60,7 @@ export async function run(
         for (const action of outputActions.actions) {
           Compile.handleOutputAction({
             env,
+            root: project.root,
             terminal,
             getNow,
             runMode: { tag: "make" },
