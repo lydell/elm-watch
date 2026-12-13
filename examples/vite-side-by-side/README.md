@@ -25,7 +25,7 @@ See [Running an example](../README.md#running-an-example) first.
 3. Edit `src/Main.elm` or `ts/style.css` and watch the browser be automatically updated.
 4. Edit `ts/main.ts` and watch the page reload. Try making a syntax error, and see it in the browser.
 5. Stop elm-watch and Vite.
-6. Run `node --run build` to build for production: elm-watch in `--optimize` mode, followed by `vite build`.
+6. Run `node --run build` to build for production. That runs elm-watch in `--optimize` mode, followed by `vite build`.
 7. Run `npx vite preview` to try out the production build.
 
 [js-confetti]: https://github.com/loonywizard/js-confetti

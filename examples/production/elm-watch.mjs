@@ -102,7 +102,7 @@ if (runMode === "make" && process.exitCode === 0) {
   let html = fs.readFileSync(path.join(DIST, "index.html"), "utf8");
   for (const file of ["build/main.js", "style.css"]) {
     const hashedFile = addContentHash(path.join(DIST, file));
-    html = html.replace(`"./${file}"`, `"./${hashedFile}"`);
+    html = html.replace(file, hashedFile);
   }
   fs.writeFileSync(path.join(DIST, "index.html"), html);
   console.log(`Production build: ${path.join(DIST, "index.html")}`);

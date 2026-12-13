@@ -8,7 +8,7 @@ Each folder is a small, standalone project showing one way of using elm-watch.
 | --- | --- |
 | [minimal](./minimal/) | The bare minimum: `elm-watch.json` and an HTML file, served by elm-watch’s server. |
 | [javascript-api](./javascript-api/) | `elm-watch.mjs` (from `elm-watch init --javascript`) instead of `elm-watch.json`. |
-| [lamdera-compiler](./lamdera-compiler/) | Compiling a vanilla Elm app with the Lamdera compiler (`"compiler": "lamdera"`), for its improvements like built-in hot reloading. |
+| [lamdera-compiler](./lamdera-compiler/) | Compiling a vanilla Elm app with the [Lamdera compiler] (`"compiler": "lamdera"`). |
 
 ## Server
 
@@ -17,22 +17,22 @@ Each folder is a small, standalone project showing one way of using elm-watch.
 | [application-proxy](./application-proxy/) | `Browser.application`, and proxying `/api/` to a backend via a custom server. |
 | [multiple-apps](./multiple-apps/) | Two `Browser.application` programs with shared code, and an `index.html` each. |
 | [multiple-apps-subdomains](./multiple-apps-subdomains/) | The same, but with the apps on `localhost` and `admin.localhost`, using a custom server. |
-| [https](./https/) | Serving over `https://` with a custom HTTPS server, and a self-signed certificate. |
+| [https](./https/) | Serving over `https://` with a custom HTTPS server. |
 
 ## TypeScript, CSS and npm packages
 
 | Example | What it shows |
 | --- | --- |
-| [esbuild-side-by-side](./esbuild-side-by-side/) | esbuild (and `tsc --watch`) running next to elm-watch, using run-pty. |
+| [esbuild-side-by-side](./esbuild-side-by-side/) | [esbuild] (and `tsc --watch`) running next to elm-watch, using [run-pty]. |
 | [esbuild-in-process](./esbuild-in-process/) | The same, but with esbuild’s JavaScript API running inside `elm-watch.mjs`, showing esbuild errors like Elm errors. |
-| [vite-side-by-side](./vite-side-by-side/) | Vite running next to elm-watch, using run-pty, with the Elm code loaded straight from elm-watch’s server. |
-| [vite-in-process](./vite-in-process/) | The same, but with Vite’s dev server running inside elm-watch’s server, in `elm-watch.mts`. Also generates TypeScript types for Elm with elm-ts-types. |
+| [vite-side-by-side](./vite-side-by-side/) | [Vite] running next to elm-watch, using [run-pty], with the Elm code loaded straight from elm-watch’s server. |
+| [vite-in-process](./vite-in-process/) | The same, but with Vite’s dev server running inside elm-watch’s server, in `elm-watch.mts`. Also generates TypeScript types for Elm with [elm-ts-types]. |
 
 ## Production builds
 
 | Example | What it shows |
 | --- | --- |
-| [production](./production/) | Minification with SWC, and content hashes in file names. |
+| [production](./production/) | Minification with [SWC], and content hashes in file names. |
 | [esm](./esm/) | Turning the compiled Elm code into an ECMAScript module with a postprocess function. |
 
 ## Code generation
@@ -70,5 +70,11 @@ See [examples.yml] for how the examples are built on CI.
 
 [elm]: https://www.npmjs.com/package/elm
 [elm-format]: https://www.npmjs.com/package/elm-format
-[lamdera]: https://www.npmjs.com/package/lamdera
+[elm-ts-types]: https://github.com/lydell/elm-ts-types
+[esbuild]: https://esbuild.github.io/
 [examples.yml]: https://github.com/lydell/elm-watch/blob/main/.github/workflows/examples.yml
+[Lamdera compiler]: https://github.com/lamdera/compiler/
+[lamdera]: https://www.npmjs.com/package/lamdera
+[run-pty]: https://github.com/lydell/run-pty/
+[SWC]: https://swc.rs/
+[Vite]: https://vite.dev/

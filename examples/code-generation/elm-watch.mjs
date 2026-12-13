@@ -204,6 +204,8 @@ process.exitCode = await elmWatch({
     : values.debug
       ? "debug"
       : "standard",
+  // Note: `serve: "."` makes for a small example, but also read this:
+  // https://lydell.github.io/elm-watch/v2/link#network-exposure
   serve: ".",
   errors,
   targets: [

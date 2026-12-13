@@ -1,8 +1,8 @@
 # elm-watch with esbuild in the same process example
 
-This is the same app as in the [esbuild side by side example](../esbuild-side-by-side/), but esbuild runs _inside_ [elm-watch.mjs](./elm-watch.mjs), via esbuild’s JavaScript API, instead of as a separate command. One command, one process, no [run-pty] needed.
+This is the same app as in the [esbuild side by side example](../esbuild-side-by-side/), but esbuild runs _inside_ [elm-watch.mjs](./elm-watch.mjs), via esbuild’s JavaScript API, instead of as a separate command. Run everything as one command, no [run-pty] needed.
 
-The catch is the terminal. elm-watch owns it: It clears the screen and moves the cursor around to update its output. If esbuild printed to the terminal too, the two would mess each other up. So in hot mode, esbuild is silent, and a small esbuild plugin passes its errors to elm-watch with an [error reporter](https://lydell.github.io/elm-watch/v2/javascript-api/#showing-errors-from-other-tools). elm-watch shows them just like Elm errors: In the terminal, and in the browser (where you can click the error location to open it in your editor).
+The catch is the terminal. elm-watch clears the screen and moves the cursor around to update its output. If esbuild printed to the terminal too, the two would mess each other up. So in hot mode, esbuild passes its errors to elm-watch with an [error reporter](https://lydell.github.io/elm-watch/v2/javascript-api/#showing-errors-from-other-tools). elm-watch shows them just like Elm errors, both in the terminal, and in the browser.
 
 When there are errors, esbuild doesn’t write `public/build/app.js`, so the last working version keeps running. Once the errors are fixed, esbuild writes `app.js`, elm-watch notices that it changed, and [index.html](./public/index.html) reloads the page (see [Reacting to changed files](https://lydell.github.io/elm-watch/v2/server/#reacting-to-changed-files)).
 

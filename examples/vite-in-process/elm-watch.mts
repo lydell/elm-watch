@@ -47,11 +47,9 @@ const viteDevServer =
   runMode === "hot"
     ? await vite.createServer({
         ...viteConfig,
-        appType: "spa",
-        // elm-watch owns the terminal: It clears the screen and moves the
-        // cursor around to update its output. If Vite printed to the terminal
-        // too, the two would mess each other up. So Vite is silent. Vite shows
-        // errors in the browser anyway.
+        // elm-watch clears the screen and moves the cursor around to update its output.
+        // If Vite printed to the terminal too, the two would mess each other up.
+        // So Vite is silent. Vite shows errors in the browser anyway.
         logLevel: "silent",
         server: {
           middlewareMode: true,

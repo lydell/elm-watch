@@ -2,7 +2,7 @@
 
 This example serves the page over `https://` instead of `http://`, by giving elm-watch an HTTPS server via the `createServer` option in [elm-watch.mjs](./elm-watch.mjs). See [HTTPS](https://lydell.github.io/elm-watch/v2/https/) in the docs for background.
 
-You usually don’t need HTTPS for local development: browsers treat `http://localhost` as secure. But if you need HTTPS, for example for testing on your phone via the local network with web features that only work on secure pages, this is how.
+You usually don’t need HTTPS for local development, because browsers treat `http://localhost` as secure. But if you need HTTPS, for example for testing on your phone via the local network with web features that only work on secure pages, this is how.
 
 On `https://` pages, elm-watch’s WebSocket connects with `wss://`. Since elm-watch’s own server is an HTTPS server here, that just works.
 
@@ -17,7 +17,7 @@ mkcert -key-file certificate/dev.key -cert-file certificate/dev.crt localhost 12
 
 See [Running an example](../README.md#running-an-example) first.
 
-1. Run `node --run start` (which runs `node --watch elm-watch.mjs hot`) to start elm-watch for development.
+1. Run `node --run start` (which runs `node --watch elm-watch.mjs hot`) to start elm-watch for development. Note: This creates a certificate using `openssl`. If that’s not available in `PATH` on your computer, the example won’t run as-is.
 2. The previous command prints an `https://` link to elm-watch’s server. Open it in a browser, and accept the self-signed certificate.
 3. Edit `src/Main.elm` or `public/style.css` and watch the browser be automatically updated.
 4. Stop elm-watch.

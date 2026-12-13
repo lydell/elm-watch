@@ -1,3 +1,7 @@
+html {
+  color-scheme: light dark;
+}
+
 body {
   max-width: 40em;
   margin: 2em auto;

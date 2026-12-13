@@ -31,10 +31,10 @@ const esbuildOptions = {
   outfile: "public/build/app.js",
 };
 
-// elm-watch owns the terminal: It clears the screen and moves the cursor
-// around to update its output. If esbuild printed to the terminal too, the two
-// would mess each other up. So esbuild is silent, and its errors are shown by
-// elm-watch instead, in the terminal and in the browser, just like Elm errors.
+// elm-watch clears the screen and moves the cursor around to update its
+// output. If esbuild printed to the terminal too, the two would mess each
+// other up. So esbuild is silent, and its errors are shown by elm-watch
+// instead, in the terminal and in the browser, just like Elm errors.
 const errors = createErrorReporter();
 
 /** @type {esbuild.Plugin} */

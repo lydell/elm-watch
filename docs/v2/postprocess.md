@@ -134,7 +134,7 @@ Postprocess functions run in the same thread as elm-watch, so two synchronous si
 - Your function might be called for code that ends up being thrown away. If an Elm file changes during postprocessing, elm-watch ignores the result and starts over. elm-watch can’t stop your function, though, so its side effects still happen. Side effects that only depend on `code` and are done synchronously are fine: The latest call always finishes last. After an `await`, on the other hand, an older call might finish after a newer one.
 - Async functions for several targets interleave (see [Performance](#performance)). Don’t let several targets write to the same file.
 - Slow side effects delay the code from reaching the browser. Use `setTimeout` to run them later. elm-watch writes the output file and sends the code to the browser right after your function returns, before any `setTimeout` callback gets a chance to run.
-- Errors thrown in a `setTimeout` callback crash elm-watch. Catch them, and since elm-watch owns the terminal, report them some other way, such as in the generated file itself.
+- Errors thrown in a `setTimeout` callback crash elm-watch. Catch them, and since elm-watch clears the screen and moves the cursor around to update its output, report them some other way, such as in the generated file itself.
 - In hot mode, elm-watch only compiles targets that are open in a browser (and only type checks the rest). So your function only runs for those.
 
 ```js

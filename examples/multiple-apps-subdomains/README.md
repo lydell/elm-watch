@@ -6,7 +6,7 @@ This is the [multiple apps example](../multiple-apps/), but with each app on its
 - [Admin](./src/Admin.elm) – a `Browser.application` on `admin.localhost` (`admin.example.com` in production).
 - [Shared](./src/Shared.elm) – navigation and layout used by both.
 
-Use this approach when you can’t make the apps path based. For example, if each app needs to own all URLs (starting at `/`), or if the apps are on different domains in production and you want the same in development. Different hosts are different origins, so cookies, `localStorage` and so on are separate for the two apps, just like in production.
+This approach can be usable when you want more readable local URLs, and when you can’t make the apps path based. For example, if each app needs to own all URLs (starting at `/`), or if the apps are on different domains in production and you want the same in development. Different hosts are different origins, so cookies, `localStorage` and so on are separate for the two apps, just like in production.
 
 Each site has its own folder in `public/`:
 
@@ -20,9 +20,9 @@ public/
    └── style.css
 ```
 
-elm-watch’s static file server serves one folder. [elm-watch.mjs](./elm-watch.mjs) uses a custom server that puts the site’s folder name first in the URL, based on the host of the request, before letting elm-watch’s server do its thing. So `admin.localhost:8000/users` serves `public/admin/users`, which doesn’t exist, so elm-watch serves the [closest index.html](https://lydell.github.io/elm-watch/v2/server/#indexhtml): `public/admin/index.html`.
+elm-watch’s static file server serves just _one_ folder. [elm-watch.mjs](./elm-watch.mjs) uses a custom server that puts the site’s folder name first in the URL, based on the host of the request, before letting elm-watch’s server do its thing. So `admin.localhost:8000/users` serves `public/admin/users`, which doesn’t exist, so elm-watch serves the [closest index.html](https://lydell.github.io/elm-watch/v2/server/#indexhtml), which is `public/admin/index.html`.
 
-Any `*.localhost` host goes to your own computer (no need to edit `/etc/hosts`), and elm-watch’s server [allows](https://lydell.github.io/elm-watch/v2/server/#allowed-hosts) them by default. If you want to use other hosts, such as `admin.example.test`, add them to `allowedHosts`.
+Any `*.localhost` host goes to your own computer (without having to edit `/etc/hosts`), and elm-watch’s server [allows](https://lydell.github.io/elm-watch/v2/server/#allowed-hosts) them by default. If you want to use other hosts, such as `admin.example.test`, add them to `allowedHosts`.
 
 Subdomains are a convenience on your own computer, though. Other devices, like your phone, can’t resolve `admin.localhost`, and IP addresses can’t have subdomains. So elm-watch.mjs also serves the admin app on its own port, 8001. When you [expose elm-watch on the local network](https://lydell.github.io/elm-watch/v2/server/#network-exposure) with `ELM_WATCH_HOST=0.0.0.0`, elm-watch prints links to both apps for each IP address of your computer: elm-watch’s port for the main app, and port 8001 for the admin app. (The links between the apps only work via subdomains.)
 

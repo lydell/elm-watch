@@ -9,6 +9,7 @@ npm install --save-dev elm-watch
 ```
 
 > ℹ️ You need to install Elm itself separately, in whatever way you prefer.
+>
 > ℹ️ Node.js 22 or newer is required.
 
 ```

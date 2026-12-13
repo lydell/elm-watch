@@ -169,7 +169,7 @@ Code _after_ `await elmWatch(...)` is useful for things to do once elm-watch is 
 
 ## Showing errors from other tools
 
-elm-watch owns the terminal: It clears the screen and moves the cursor around to update its output. So if you run other tools in the same script – like esbuild, or some code generation – they can’t print their errors to the terminal without messing things up. Instead, pass the errors to elm-watch, which shows them just like Elm’s errors, in the terminal and in the browser:
+elm-watch clears the screen and moves the cursor around to update its output. So if you run other tools in the same script – like esbuild, or some code generation – they can’t print their errors to the terminal without messing things up. Instead, pass the errors to elm-watch, which shows them just like Elm’s errors, in the terminal and in the browser:
 
 ```js
 import { createErrorReporter, elmWatch } from "elm-watch";

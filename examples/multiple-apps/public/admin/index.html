@@ -6,6 +6,12 @@
     <title>example-multiple-apps</title>
     <!-- Absolute URLs (starting with a slash) work on any page. -->
     <link rel="stylesheet" href="/style.css" />
+    <style>
+      /* Light orange (dark brown in dark mode), to tell the admin app apart. */
+      body {
+        background-color: light-dark(#fed, #320);
+      }
+    </style>
     <script src="/build/admin.js"></script>
   </head>
   <body>

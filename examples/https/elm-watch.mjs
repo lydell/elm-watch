@@ -55,6 +55,9 @@ process.exitCode = await elmWatch({
  * `openssl` if there isn’t one already. To use a certificate that browsers
  * trust instead, put it in `certificate/` (see the README).
  *
+ * Note: This is just an example of how to deal with certificates.
+ * It’s not necessarily the best way, and you are free to do it however you like.
+ *
  * @returns {{ key: Buffer, cert: Buffer }}
  */
 function getCertificate() {

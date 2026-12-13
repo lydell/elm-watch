@@ -86,7 +86,7 @@ For production, run `elm-watch make --optimize` first, then your other tool, whi
 
 Running the tools side by side, as two separate commands, is the simplest. Each tool prints its own output in the terminal, and there’s no code connecting them – just configuration.
 
-You can also run them in the same process. Use elm-watch’s [JavaScript API](../javascript-api/), and run your other tool’s JavaScript API in the same script. Then you get one command and one server. Since elm-watch owns the terminal, pass your other tool’s errors to elm-watch, which [shows them](../javascript-api/#showing-errors-from-other-tools) like Elm’s errors – in the terminal and in the browser.
+You can also run them in the same process. Use elm-watch’s [JavaScript API](../javascript-api/), and run your other tool’s JavaScript API in the same script. Then you get one command and one server. Since elm-watch clears the screen and moves the cursor around to update its output, pass your other tool’s errors to elm-watch, which [shows them](../javascript-api/#showing-errors-from-other-tools) like Elm’s errors – in the terminal and in the browser.
 
 There are examples of both, for both Vite and esbuild:
 
