@@ -549,6 +549,9 @@ Run it like this:
 ${bold(
   commandToPresentationName([
     "node",
+    // `node --watch` restarts elm-watch when the entrypoint (or anything it
+    // imports) changes, like `elm-watch hot` does for elm-watch.json.
+    ...(runMode === "hot" ? ["--watch"] : []),
     // Forward slashes work on Windows too, and need no quoting.
     path.relative(cwd, entrypoint).split(path.sep).join("/"),
     runMode,

@@ -389,6 +389,22 @@ describe("errors", () => {
     `);
   });
 
+  test("elm-watch.json not found, but elm-watch.mjs in a parent directory (hot)", async () => {
+    expect(await run("javascript-api/src", ["hot"])).toMatchInlineSnapshot(`
+      ⧙── elm-watch.json NOT FOUND ────────────────────────────────────────────────────⧘
+
+      I read inputs, outputs and options from ⧙elm-watch.json⧘.
+
+      ⧙But I couldn't find one!⧘ It looks like you use the JavaScript API instead:
+
+      /Users/you/project/tests/fixtures/errors/javascript-api/elm-watch.mjs
+
+      Run it like this:
+
+      ⧙node --watch ../elm-watch.mjs hot⧘
+    `);
+  });
+
   describe("unexpected flags", () => {
     test("--output, like elm make", async () => {
       expect(
