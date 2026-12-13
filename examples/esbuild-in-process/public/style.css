@@ -1,8 +1,7 @@
 html {
   display: flex;
   height: 100%;
-  background-color: #edf;
-  color: black;
+  color-scheme: light dark;
 }
 
 body {
