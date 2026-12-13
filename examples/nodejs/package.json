@@ -10,7 +10,7 @@
     "elm": "0.19.1-6",
     "elm-format": "0.8.8",
     "elm-watch": "file:../../build",
-    "run-pty": "6.0.2"
+    "run-pty": "7.0.0"
   },
   "allowScripts": {
     "elm": true,
