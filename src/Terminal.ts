@@ -228,7 +228,10 @@ export function makeTerminal({
     },
     clearScreen(): void {
       if (config.isTTY) {
-        stdout.write(CLEAR);
+        // run-pty throws away its history before a clear when switching back
+        // to a command, including the hide cursor escape. Hide again so the
+        // cursor stays hidden.
+        stdout.write(cursorHidden ? CLEAR + HIDE_CURSOR : CLEAR);
         needsNewline = false;
       }
     },

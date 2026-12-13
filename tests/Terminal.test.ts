@@ -2,7 +2,12 @@ import * as path from "path";
 import { describe, expect, test } from "vitest";
 
 import { INIT_CWD, NO_COLOR, TERM_PROGRAM, WT_SESSION } from "../src/Env.ts";
-import { BEGIN_SYNC_UPDATE, END_SYNC_UPDATE } from "../src/Helpers.ts";
+import {
+  BEGIN_SYNC_UPDATE,
+  CLEAR,
+  END_SYNC_UPDATE,
+  HIDE_CURSOR,
+} from "../src/Helpers.ts";
 import { IS_WINDOWS } from "../src/IsWindows.ts";
 import { type Terminal, makeTerminal } from "../src/Terminal.ts";
 import { markAsAbsolutePath } from "../src/Types.ts";
@@ -247,6 +252,24 @@ describe("Terminal", () => {
     terminal.write("c");
     expect(stdout.content).toBe("a\nc\n");
     expect(stderr.content).toBe("b\n");
+  });
+
+  test("clearScreen hides the cursor again in raw mode", () => {
+    const stdout = new MemoryWriteStream();
+    const written = captureRawWrites(stdout);
+    const terminal = makeTestTerminal({ stdout });
+    terminal.clearScreen();
+    expect(written.raw).toBe(CLEAR);
+    terminal.setRawMode(() => {
+      // Do nothing.
+    });
+    written.raw = "";
+    terminal.clearScreen();
+    expect(written.raw).toBe(CLEAR + HIDE_CURSOR);
+    terminal.reset();
+    written.raw = "";
+    terminal.clearScreen();
+    expect(written.raw).toBe(CLEAR);
   });
 
   test("clearLastLines(0) does nothing", () => {
