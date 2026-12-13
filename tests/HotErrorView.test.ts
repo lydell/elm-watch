@@ -472,6 +472,33 @@ describe("hot error view", () => {
     `);
   });
 
+  test("e does nothing before an editor has been chosen, like its hidden hint", async () => {
+    const stdin = new KeyReadStream();
+    let screen = "";
+
+    await run({
+      fixture: "error-view",
+      args: ["Other"],
+      scripts: ["Other.js"],
+      stdin,
+      init: () => {
+        // Do nothing.
+      },
+      onIdle: async ({ stdout }) => {
+        // If “e” opened the chooser, “a” would be paused.
+        stdin.press("e");
+        stdin.press("a");
+        await waitFor(() =>
+          clean(stdout.getOutput()).includes("show one error at a time"),
+        );
+        screen = clean(stdout.getOutput());
+        return "Stop" as const;
+      },
+    });
+
+    expect(screen).not.toContain("Which editor");
+  });
+
   test.skipIf(IS_WINDOWS)(
     "ELM_WATCH_OPEN_EDITOR is the default, but a preset can be chosen",
     async () => {

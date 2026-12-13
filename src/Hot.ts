@@ -933,8 +933,15 @@ const runCmd =
               }
               break;
 
+            // Like the key hint: Only once an editor has been chosen. Before
+            // that, “enter” shows the chooser.
             case "ChangeEditor":
-              openEditorChooser(errorView, selection, targets);
+              if (
+                mutable.project.editor !== undefined ||
+                mutable.project.openEditor.tag !== "NotSet"
+              ) {
+                openEditorChooser(errorView, selection, targets);
+              }
               break;
 
             case "Cancel":
