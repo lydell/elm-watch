@@ -45,7 +45,7 @@ if (runMode !== "hot" && runMode !== "make") {
 
 /**
  * @param {string} name
- * @param {[string, ...Array<string>]} inputs
+ * @param {Array<string>} inputs
  * @param {string} output
  * @param {string} [elmJson]
  * @returns {import("elm-watch").Target}

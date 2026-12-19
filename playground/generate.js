@@ -58,7 +58,7 @@ const PROJECTS = [
  *
  * @param {string} root
  * @param {number} scale Multiplies the size of the large targets.
- * @returns {Array<{ name: string, elmJson: string, inputs: [string], output: string }>}
+ * @returns {Array<{ name: string, elmJson: string, inputs: Array<string>, output: string }>}
  */
 export function generate(root, scale) {
   const targets = PROJECTS.flatMap((project) => {
@@ -86,7 +86,6 @@ export function generate(root, scale) {
       return {
         name: `${project.name} ${variant}`,
         elmJson: path.join(dir, "elm.json"),
-        /** @type {[string]} */
         inputs: [path.join(dir, "src", `${moduleName}.elm`)],
         output: `public/build/${GENERATED_DIR}/${moduleName}.js`,
       };

@@ -2,8 +2,6 @@ import type * as http from "http";
 import type * as https from "https";
 import type * as stream from "stream";
 
-export type NonEmptyArray<T> = [T, ...Array<T>];
-
 /**
  * - `"hot"`: Like `elm-watch hot`. Watches files, compiles and hot reloads
  *   until you press ctrl+c (or abort `signal`).
@@ -142,8 +140,8 @@ export type ApplicationTarget = {
    * @default "elm"
    */
   compiler?: Compiler | undefined;
-  /** `.elm` files with `main`, relative to `root`. */
-  inputs: NonEmptyArray<string>;
+  /** `.elm` files with `main`, relative to `root`. Must not be empty. */
+  inputs: Array<string>;
   /** A `.js` file, relative to the `root` option. */
   output: string;
   /**
@@ -212,10 +210,7 @@ export type Options = {
    */
   root: string;
 
-  /**
-   * What to compile. At least one target is required. (This is not
-   * `NonEmptyArray<Target>`, to make it easy to `.filter()` targets.)
-   */
+  /** What to compile. At least one target is required. */
   targets: Array<Target>;
 
   /**
