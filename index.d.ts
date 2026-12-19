@@ -15,16 +15,42 @@ export type RunMode = "hot" | "make";
  */
 export type CompilationMode = "debug" | "standard" | "optimize";
 
+/**
+ * A readable stream, like `process.stdin` or a `stream.PassThrough`. The extra
+ * fields are only needed for a terminal.
+ */
 export type ReadStream = stream.Readable & {
-  isTTY: boolean;
-  isRaw: boolean;
-  setRawMode: (mode: boolean) => void;
+  /**
+   * If true (and `stdout` is a TTY too), elm-watch reads keypresses in raw
+   * mode. Then `isRaw` and `setRawMode` are required too.
+   */
+  isTTY?: boolean | undefined;
+  isRaw?: boolean | undefined;
+  setRawMode?: ((mode: boolean) => unknown) | undefined;
 };
 
+/**
+ * A writable stream, like `process.stdout`, a `stream.PassThrough` or a file
+ * stream. The extra fields are only needed for a terminal.
+ */
 export type WriteStream = stream.Writable & {
-  isTTY: boolean;
-  /** The terminal width, used to fit the output to the screen. */
-  columns?: number;
+  /**
+   * If true, elm-watch updates its output in place by clearing the screen and
+   * moving the cursor around. Otherwise it only appends.
+   */
+  isTTY?: boolean | undefined;
+  /**
+   * The terminal width, used to fit the output to the screen.
+   *
+   * @default 80
+   */
+  columns?: number | undefined;
+  /**
+   * The terminal height, used to fit the output to the screen.
+   *
+   * @default Infinity
+   */
+  rows?: number | undefined;
 };
 
 /**
@@ -316,7 +342,9 @@ export type Options = {
   env?: Record<string, string | undefined> | undefined;
 
   /**
-   * Where elm-watch reads keyboard input from.
+   * Where elm-watch reads keyboard input from (in `"hot"` mode, when both
+   * `stdin` and `stdout` are TTYs). Pass `new stream.PassThrough()` to keep
+   * elm-watch away from the keyboard, if your own script needs it.
    *
    * @default process.stdin
    */
