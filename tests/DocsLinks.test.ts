@@ -135,6 +135,7 @@ describe("docs links", () => {
   test("direct links to the docs point to existing pages and headings", () => {
     const files = [
       "README.md",
+      "index.d.ts",
       ...filesIn("examples", [".md", ".ts", ".js", ".mjs", ".mts"]),
       ...filesIn(path.join("docs", "v2"), [".md"]),
     ];

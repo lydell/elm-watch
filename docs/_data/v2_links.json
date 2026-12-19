@@ -12,5 +12,11 @@
   "https": "https/",
   "migrating": "migrating/",
   "migrating-targets": "migrating/#targets",
-  "migrating-postprocess": "migrating/#postprocess"
+  "migrating-postprocess": "migrating/#postprocess",
+  "lamdera-compiler": "elm-watch.json/#lamdera-compiler",
+  "environment-variables": "environment-variables/",
+  "custom-server": "javascript-api/#custom-server",
+  "server-links": "javascript-api/#server-links",
+  "error-reporter": "javascript-api/#showing-errors-from-other-tools",
+  "stopping-elm-watch": "javascript-api/#stopping-elm-watch"
 }
