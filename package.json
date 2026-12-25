@@ -29,7 +29,7 @@
   },
   "dependencies": {
     "chokidar": "^3.5.3",
-    "cross-spawn": "^7.0.6",
+    "cross-spawn": "^7.1.1",
     "tiny-decoders": "^23.0.0",
     "ws": "^8.18.0"
   }
