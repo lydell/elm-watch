@@ -140,13 +140,19 @@ function baseHtml(faviconEmoji: string, title: string, body: Html): Html {
           h1 {
             margin-top: 0;
           }
-          pre {
-            padding: 1em;
+          pre,
+          :not(pre) > code {
             background-color: color-mix(
               in srgb,
               currentColor 12.5%,
               transparent
             );
+          }
+          :not(pre) > code {
+            padding: 0 0.25em;
+          }
+          pre {
+            padding: 1em;
             width: max-content;
             max-width: 100%;
             box-sizing: border-box;
