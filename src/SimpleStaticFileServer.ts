@@ -130,6 +130,7 @@ function baseHtml(faviconEmoji: string, title: string, body: Html): Html {
         />
         <style>
           html {
+            color-scheme: light dark;
             font-family: system-ui, sans-serif;
             padding: clamp(0.5rem, 3vw, 2rem);
           }
@@ -142,15 +143,13 @@ function baseHtml(faviconEmoji: string, title: string, body: Html): Html {
           a:not(:hover) {
             text-decoration: none;
           }
-          a {
-            color: #0000ff;
-          }
-          a:visited {
-            color: #0070c1;
-          }
           pre {
             padding: 1em;
-            background-color: #00000020;
+            background-color: color-mix(
+              in srgb,
+              currentColor 12.5%,
+              transparent
+            );
             width: max-content;
             max-width: 100%;
             box-sizing: border-box;
@@ -166,21 +165,6 @@ function baseHtml(faviconEmoji: string, title: string, body: Html): Html {
               Consolas,
               Liberation Mono,
               monospace;
-          }
-          @media (prefers-color-scheme: dark) {
-            html {
-              color: #c8c8c8;
-              background: #1e1e1e;
-            }
-            a {
-              color: #4fc1ff;
-            }
-            a:visited {
-              color: #569cd6;
-            }
-            pre {
-              background-color: #c8c8c820;
-            }
           }
         </style>
       </head>
