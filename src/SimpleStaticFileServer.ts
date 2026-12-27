@@ -140,9 +140,6 @@ function baseHtml(faviconEmoji: string, title: string, body: Html): Html {
           h1 {
             margin-top: 0;
           }
-          a:not(:hover) {
-            text-decoration: none;
-          }
           pre {
             padding: 1em;
             background-color: color-mix(
