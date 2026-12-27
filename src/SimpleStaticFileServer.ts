@@ -132,10 +132,10 @@ function baseHtml(faviconEmoji: string, title: string, body: Html): Html {
           html {
             color-scheme: light dark;
             font-family: system-ui, sans-serif;
-            padding: clamp(0.5rem, 3vw, 2rem);
           }
           body {
             max-width: 46rem;
+            margin: clamp(1rem, 3vw + 0.5rem, 2.5rem);
           }
           h1 {
             margin-top: 0;
