@@ -209,13 +209,11 @@ export type Cmd =
   | {
       tag: "UpdateErrorOverlay";
       errors: Map<string, OverlayError>;
-      canSend: boolean;
       open: boolean;
     }
   | {
       tag: "UpdateExternalErrors";
       sources: Array<ExternalErrorsSource>;
-      canSend: boolean;
     }
   | {
       tag: "UpdateGlobalStatus";
@@ -570,8 +568,6 @@ function onWebSocketToClientMessage(
               source,
               errors: toOverlayErrors(errors),
             })),
-            // We just got a message, so we are connected.
-            canSend: true,
           },
         ],
       ];

@@ -478,8 +478,6 @@ function run(): void {
       const newModel = modelChanged ? updatedModel : model;
       const oldErrors = getErrors(model.status);
       const newErrors = getErrors(newModel.status);
-      const oldCanSend = Update.canSend(model.status);
-      const newCanSend = Update.canSend(newModel.status);
       // Flash after Render, so that the toggle button has been rendered and
       // is visible.
       const flashCmds = cmds.filter((cmd) => cmd.tag === "Flash");
@@ -495,15 +493,12 @@ function run(): void {
             // This needs to be done before Render, since it depends on whether
             // the error overlay is visible or not. The errors are kept as-is
             // between statuses (such as `Busy` and `Connecting`) until there
-            // is a new result. `canSend` still needs updating, though, so that
-            // clicking error locations doesn’t try to send messages without a
-            // connection.
-            oldErrors === newErrors && oldCanSend === newCanSend
+            // is a new result.
+            oldErrors === newErrors
               ? { tag: "NoCmd" }
               : {
                   tag: "UpdateErrorOverlay",
                   errors: newErrors ?? new Map<string, OverlayError>(),
-                  canSend: newCanSend,
                   // New errors open the error overlay, even if the user
                   // closed it before.
                   open: newErrors !== undefined && newErrors !== oldErrors,
@@ -1359,7 +1354,7 @@ const runCmd =
         return;
 
       case "UpdateErrorOverlay":
-        mutable.uiTarget?.setErrors(cmd.errors, cmd.canSend, {
+        mutable.uiTarget?.setErrors(cmd.errors, {
           open: cmd.open,
         });
         return;
@@ -1368,7 +1363,7 @@ const runCmd =
         // Without a UI (Node.js and Web Workers), the errors are only shown in
         // the terminal.
         if (mutable.uiTarget !== undefined) {
-          mutable.uiTarget.setExternalErrors(cmd.sources, cmd.canSend);
+          mutable.uiTarget.setExternalErrors(cmd.sources);
           __ELM_WATCH.ON_RENDER(TARGET_NAME);
         }
         return;
@@ -1930,19 +1925,18 @@ Maybe the JavaScript code running in the browser was compiled with an older vers
 
   for (const [targetName, status] of Object.entries(mockStatuses)) {
     const uiTarget = ui.register(targetName);
-    const canSend = Update.canSend(status);
     uiTarget.render({
       status,
       compilationMode: status.compilationMode ?? "standard",
       elmCompiledTimestamp: 0,
       elmCompiledTimestampBeforeReload: status.elmCompiledTimestampBeforeReload,
       info: { ...(status.info ?? info), targetName },
-      canSend,
+      canSend: Update.canSend(status),
       openEditor: undefined,
       terminalColors: undefined,
     });
     if (status.tag === "CompileError") {
-      uiTarget.setErrors(status.errors, canSend, { open: false });
+      uiTarget.setErrors(status.errors, { open: false });
     }
     uiTarget.openPanel();
     lastUiTarget = uiTarget;
@@ -1950,25 +1944,22 @@ Maybe the JavaScript code running in the browser was compiled with an older vers
 
   // External errors are the same for all targets, so set them only once.
   // New errors open the error overlay, so open the panel again afterwards.
-  lastUiTarget?.setExternalErrors(
-    [
-      {
-        source: "esbuild",
-        errors: new Map([
-          [
-            "mock-esbuild",
-            {
-              title: "esbuild",
-              location: undefined,
-              htmlContent: `Could not resolve "./missing.js"`,
-              htmlContentCollapsed: undefined,
-            },
-          ],
-        ]),
-      },
-    ],
-    false,
-  );
+  lastUiTarget?.setExternalErrors([
+    {
+      source: "esbuild",
+      errors: new Map([
+        [
+          "mock-esbuild",
+          {
+            title: "esbuild",
+            location: undefined,
+            htmlContent: `Could not resolve "./missing.js"`,
+            htmlContentCollapsed: undefined,
+          },
+        ],
+      ]),
+    },
+  ]);
   lastUiTarget?.openPanel();
 }
 

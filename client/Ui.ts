@@ -163,15 +163,11 @@ export type UiTarget = {
   // closes it, until the next time.
   setErrors: (
     errors: Map<string, OverlayError>,
-    canSend: boolean,
     options: { open: boolean },
   ) => void;
   // Every target gets the same external errors from the server. New errors
   // open the error overlay, just like for `setErrors`.
-  setExternalErrors: (
-    sources: Array<ExternalErrorsSource>,
-    canSend: boolean,
-  ) => void;
+  setExternalErrors: (sources: Array<ExternalErrorsSource>) => void;
   // For statuses that need the user’s attention.
   openPanel: () => void;
   // Shown in the error overlay, where the error location was clicked, until
@@ -201,6 +197,19 @@ type OverlayErrorsEntry = {
   canSend: boolean;
   dispatch: (msg: UiMsg) => void;
 };
+
+function toOverlayErrorsEntry(
+  errors: Map<string, OverlayError>,
+  entry: TargetEntry | undefined,
+): OverlayErrorsEntry {
+  return {
+    errors,
+    canSend: entry?.snapshot?.canSend ?? false,
+    dispatch: (msg) => {
+      entry?.callbacks?.onUiMsg(msg);
+    },
+  };
+}
 
 type EditorChooser = {
   // The error location to open once an editor has been chosen.
@@ -419,14 +428,11 @@ export function createUi(): Ui {
   const entries: Array<TargetEntry> = [];
   let errorOverlayOpen = false;
   // The errors of each target, in the order they first had errors.
-  const overlayErrors = new Map<string, OverlayErrorsEntry>();
-  // `targetName` is the target that sent them, which is used for opening
-  // errors in the editor.
-  let externalErrors: {
-    sources: Array<ExternalErrorsSource>;
-    canSend: boolean;
-    targetName: string;
-  } = { sources: [], canSend: false, targetName: "" };
+  const overlayErrors = new Map<
+    string,
+    { errors: Map<string, OverlayError>; entry: TargetEntry }
+  >();
+  let externalErrors: Array<ExternalErrorsSource> = [];
   // Like in the terminal: Errors are shown one at a time by default. Not
   // saved: One at a time should be the default each time.
   let overlayShowAll = false;
@@ -449,16 +455,19 @@ export function createUi(): Ui {
 
   // External errors first, like in the terminal, since they are often the
   // cause of Elm errors (code generation, for example).
-  const getAllOverlayErrors = (): Array<OverlayErrorsEntry> => [
-    ...externalErrors.sources.map(({ errors }): OverlayErrorsEntry => ({
-      errors,
-      canSend: externalErrors.canSend,
-      dispatch: (msg: UiMsg) => {
-        dispatchToTarget(externalErrors.targetName, msg);
-      },
-    })),
-    ...overlayErrors.values(),
-  ];
+  const getAllOverlayErrors = (): Array<OverlayErrorsEntry> => {
+    // External errors are the same for all targets, so any connected target
+    // can open them in the editor.
+    const connected = entries.find((entry) => entry.snapshot?.canSend === true);
+    return [
+      ...externalErrors.map(({ errors }) =>
+        toOverlayErrorsEntry(errors, connected),
+      ),
+      ...Array.from(overlayErrors.values(), ({ errors, entry }) =>
+        toOverlayErrorsEntry(errors, entry),
+      ),
+    ];
+  };
 
   // The errors of all targets put together, without duplicates.
   const getErrorGroup = (): ErrorGroup<OverlayErrorItem> =>
@@ -837,7 +846,7 @@ export function createUi(): Ui {
       snapshots.find((snapshot) => snapshot.terminalColors !== undefined)
         ?.terminalColors,
     );
-    const externalSources = externalErrors.sources.map(({ source }) => source);
+    const externalSources = externalErrors.map(({ source }) => source);
     const worst = worstStatus(snapshots, externalSources);
     const someError = (worst?.severity ?? 0) >= ERROR_SEVERITY;
     if (someError) {
@@ -938,7 +947,7 @@ export function createUi(): Ui {
     panel.replaceChildren(
       ...viewPanel({
         snapshots,
-        externalErrors: externalErrors.sources,
+        externalErrors,
         hasErrors: hasErrors(),
         errorOverlayOpen,
         onToggleErrorOverlay: () => {
@@ -1471,24 +1480,23 @@ export function createUi(): Ui {
         },
 
         render: (snapshot) => {
+          const canSendChanged = entry.snapshot?.canSend !== snapshot.canSend;
           entry.snapshot = snapshot;
+          // Error locations can only be clicked when they can be opened.
+          if (canSendChanged) {
+            renderOverlay();
+          }
           render();
           moveToTopLayer(dialog, topLayer);
         },
 
         flash,
 
-        setErrors: (errors, canSend, { open }) => {
+        setErrors: (errors, { open }) => {
           if (errors.size === 0) {
             overlayErrors.delete(entry.targetName);
           } else {
-            overlayErrors.set(entry.targetName, {
-              errors,
-              canSend,
-              dispatch: (msg) => {
-                entry.callbacks?.onUiMsg(msg);
-              },
-            });
+            overlayErrors.set(entry.targetName, { errors, entry });
           }
           renderOverlay();
           if (open && !errorOverlayOpen) {
@@ -1499,16 +1507,14 @@ export function createUi(): Ui {
           }
         },
 
-        setExternalErrors: (sources, canSend) => {
+        setExternalErrors: (sources) => {
           const previousIds = new Set(
-            externalErrors.sources.flatMap(({ errors }) =>
-              Array.from(errors.keys()),
-            ),
+            externalErrors.flatMap(({ errors }) => Array.from(errors.keys())),
           );
           const hasNewErrors = sources.some(({ errors }) =>
             Array.from(errors.keys()).some((id) => !previousIds.has(id)),
           );
-          externalErrors = { sources, canSend, targetName: entry.targetName };
+          externalErrors = sources;
           renderOverlay();
           if (hasNewErrors) {
             flash("error");
@@ -1540,13 +1546,6 @@ export function createUi(): Ui {
             return;
           }
           entries.splice(index, 1);
-          // Open external errors in the editor via another target.
-          if (externalErrors.targetName === entry.targetName) {
-            externalErrors = {
-              ...externalErrors,
-              targetName: entries[0]?.targetName ?? "",
-            };
-          }
           render();
           if (entries.length === 0) {
             removeListeners();

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test } from "vitest";
 import NodeWebSocket from "ws";
 
 import type { WebSocketToServerMessage } from "../client/WebSocketMessages.ts";
+import { createErrorReporter } from "../src/index.ts";
 import {
   grep,
   onlyErrorMessages,
@@ -1251,6 +1252,48 @@ describe("hot", () => {
 
       expect(visibility.length).toBeGreaterThan(2);
       expect(visibility.every((visible) => visible)).toBe(true);
+      expect(clickableLocations).toStrictEqual([true, false, true]);
+    });
+
+    test("external error locations can only be opened while connected", async () => {
+      setupTestWebSocket();
+      const errors = createErrorReporter();
+      errors.set("codegen", [
+        {
+          message: "Bad JSON",
+          location: { file: "translations.json", line: 3 },
+        },
+      ]);
+      const clickableLocations: Array<boolean> = [];
+      const hasClickableLocation = (): boolean =>
+        document
+          .getElementById("elm-watch2")
+          ?.shadowRoot?.querySelector(
+            `[data-test-id="Overlay"] .errorLocationButton`,
+          ) instanceof HTMLButtonElement;
+
+      await run({
+        fixture: "basic",
+        args: ["Reconnect"],
+        scripts: ["Reconnect.js"],
+        useElmWatchFunction: { errors },
+        init: (node) => {
+          window.Elm?.["HtmlMain"]?.init({ node });
+        },
+        onIdle: async ({ idle }) => {
+          switch (idle) {
+            case 1:
+              clickableLocations.push(hasClickableLocation());
+              await closeAndWait(getLastWebSocket());
+              clickableLocations.push(hasClickableLocation());
+              return "KeepGoing";
+            default:
+              clickableLocations.push(hasClickableLocation());
+              return "Stop";
+          }
+        },
+      });
+
       expect(clickableLocations).toStrictEqual([true, false, true]);
     });
 
