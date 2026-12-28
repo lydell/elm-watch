@@ -276,7 +276,7 @@ export function update(
       // Evaluating is async. If the connection was lost meanwhile, keep the
       // reconnect status, or we would never reconnect. The error is logged to
       // the console.
-      return isDisconnected(model.status)
+      return !hasConnection(model.status)
         ? [model, []]
         : [
             {
@@ -309,7 +309,7 @@ export function update(
     case "EvalSucceeded":
       // See `EvalErrored`. (`EvalNeedsReload` is fine: Reloading the page
       // connects anew anyway.)
-      return isDisconnected(model.status)
+      return !hasConnection(model.status)
         ? [model, []]
         : [
             {
@@ -339,12 +339,7 @@ export function update(
           // up on iOS we need to check the WebSocket connection no matter what as well. For
           // example, it’s possible to lock the phone while Busy, and then we miss the “done”
           // message, which makes us still have the Busy status when unlocking the phone.
-          // While connecting, sending throws an error, and we would then never get a reply,
-          // closing the new connection on timeout. While sleeping, we’ll reconnect anyway.
-          // On file:// there is no connection at all.
-          ...(model.status.tag === "Connecting" ||
-          model.status.tag === "SleepingBeforeReconnect" ||
-          model.status.tag === "FileProtocol"
+          ...(!hasConnection(model.status)
             ? []
             : [
                 {
@@ -808,14 +803,31 @@ function toOverlayErrors(
   );
 }
 
-function isDisconnected(status: Status): boolean {
-  return (
-    status.tag === "SleepingBeforeReconnect" || status.tag === "Connecting"
-  );
+// Whether we have a WebSocket connection to the server.
+function hasConnection(status: Status): boolean {
+  switch (status.tag) {
+    // While connecting, sending throws an error (and waiting for a reply would
+    // then close the new connection on timeout). While sleeping, we’ll
+    // reconnect soon. On file:// there is no connection at all.
+    case "Connecting":
+    case "FileProtocol":
+    case "SleepingBeforeReconnect":
+      return false;
+
+    case "Busy":
+    case "CompileError":
+    case "EvalError":
+    case "Idle":
+    case "TargetError":
+    case "UnexpectedError":
+    case "WaitingForReload":
+      return true;
+  }
 }
 
-// Whether we can send messages to the server. The UI disables the actions that
-// send messages otherwise.
+// Whether the user can do things that send messages to the server. The UI
+// disables them otherwise. Requires a connection (see `hasConnection`), but
+// not every status with a connection allows it.
 export function canSend(status: Status): boolean {
   switch (status.tag) {
     case "CompileError":
@@ -825,10 +837,11 @@ export function canSend(status: Status): boolean {
     case "Busy":
       return true;
 
-    // We can’t send messages about anything if we don’t have a connection.
+    // No connection.
     case "Connecting":
     case "FileProtocol":
     case "SleepingBeforeReconnect":
+    // The page is about to reload anyway.
     case "WaitingForReload":
     // We can’t really send messages if there are elm.json errors.
     case "TargetError":
