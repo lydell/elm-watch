@@ -19,8 +19,6 @@ import {
   type Info,
   type OverlayError,
   retryWaitMs,
-  SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
-  type SendKey,
   type Status,
   statusIconAndText,
   type TargetSnapshot,
@@ -480,8 +478,8 @@ function run(): void {
       const newModel = modelChanged ? updatedModel : model;
       const oldErrors = getErrors(model.status);
       const newErrors = getErrors(newModel.status);
-      const oldSendKey = statusToSpecialCaseSendKey(model.status);
-      const newSendKey = statusToSpecialCaseSendKey(newModel.status);
+      const oldCanSend = Update.canSend(model.status);
+      const newCanSend = Update.canSend(newModel.status);
       // Flash after Render, so that the toggle button has been rendered and
       // is visible.
       const flashCmds = cmds.filter((cmd) => cmd.tag === "Flash");
@@ -497,15 +495,15 @@ function run(): void {
             // This needs to be done before Render, since it depends on whether
             // the error overlay is visible or not. The errors are kept as-is
             // between statuses (such as `Busy` and `Connecting`) until there
-            // is a new result. The send key still needs updating, though, so
-            // that clicking error locations doesn’t try to send messages
-            // without a connection.
-            oldErrors === newErrors && oldSendKey === newSendKey
+            // is a new result. `canSend` still needs updating, though, so that
+            // clicking error locations doesn’t try to send messages without a
+            // connection.
+            oldErrors === newErrors && oldCanSend === newCanSend
               ? { tag: "NoCmd" }
               : {
                   tag: "UpdateErrorOverlay",
                   errors: newErrors ?? new Map<string, OverlayError>(),
-                  sendKey: newSendKey,
+                  canSend: newCanSend,
                   // New errors open the error overlay, even if the user
                   // closed it before.
                   open: newErrors !== undefined && newErrors !== oldErrors,
@@ -584,31 +582,6 @@ function statusToStatusType(statusTag: Status["tag"]): StatusType {
     case "FileProtocol":
     case "UnexpectedError":
       return "Error";
-  }
-}
-
-function statusToSpecialCaseSendKey(status: Status): SendKey | undefined {
-  switch (status.tag) {
-    case "CompileError":
-    case "Idle":
-      return status.sendKey;
-
-    // It works well clicking an error location to open it in an editor while busy.
-    case "Busy":
-      return SEND_KEY_DO_NOT_USE_ALL_THE_TIME;
-
-    // We can’t send messages about anything if we don’t have a connection.
-    case "Connecting":
-    case "FileProtocol":
-    case "SleepingBeforeReconnect":
-    case "WaitingForReload":
-    // We can’t really send messages if there are elm.json errors.
-    case "TargetError":
-    // These two _might_ work, but it’s unclear. They’re not supposed to happen
-    // anyway.
-    case "EvalError":
-    case "UnexpectedError":
-      return undefined;
   }
 }
 
@@ -1386,7 +1359,7 @@ const runCmd =
         return;
 
       case "UpdateErrorOverlay":
-        mutable.uiTarget?.setErrors(cmd.errors, cmd.sendKey, {
+        mutable.uiTarget?.setErrors(cmd.errors, cmd.canSend, {
           open: cmd.open,
         });
         return;
@@ -1395,7 +1368,7 @@ const runCmd =
         // Without a UI (Node.js and Web Workers), the errors are only shown in
         // the terminal.
         if (mutable.uiTarget !== undefined) {
-          mutable.uiTarget.setExternalErrors(cmd.sources, cmd.sendKey);
+          mutable.uiTarget.setExternalErrors(cmd.sources, cmd.canSend);
           __ELM_WATCH.ON_RENDER(TARGET_NAME);
         }
         return;
@@ -1719,7 +1692,7 @@ function modelToSnapshot(model: Model, info: Info): TargetSnapshot {
     elmCompiledTimestamp: model.elmCompiledTimestamp,
     elmCompiledTimestampBeforeReload: model.elmCompiledTimestampBeforeReload,
     info,
-    sendKey: statusToSpecialCaseSendKey(model.status),
+    canSend: Update.canSend(model.status),
     openEditor: model.openEditor,
     terminalColors: model.terminalColors,
   };
@@ -1791,17 +1764,14 @@ function renderMockStatuses(ui: Ui | undefined): void {
     Idle: {
       tag: "Idle",
       date,
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
     },
     "Really long target name that is annoying to display correctly": {
       tag: "Idle",
       date,
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
     },
     OptimizeNoDebuggerYet: {
       tag: "CompileError",
       date,
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
       errors: new Map(),
       info: {
         ...info,
@@ -1815,7 +1785,6 @@ function renderMockStatuses(ui: Ui | undefined): void {
     DisabledDebugger1: {
       tag: "Idle",
       date,
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
       info: {
         ...info,
         debugModeToggled: {
@@ -1827,7 +1796,6 @@ function renderMockStatuses(ui: Ui | undefined): void {
     DisabledDebugger2: {
       tag: "Idle",
       date,
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
       info: {
         ...info,
         debugModeToggled: {
@@ -1839,7 +1807,6 @@ function renderMockStatuses(ui: Ui | undefined): void {
     NoElmApps: {
       tag: "Idle",
       date,
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
       info: {
         ...info,
         debugModeToggled: {
@@ -1861,7 +1828,6 @@ function renderMockStatuses(ui: Ui | undefined): void {
     CompileError: {
       tag: "CompileError",
       date,
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
       errors: new Map([["mock-elm", mockError]]),
     },
     TargetError: {
@@ -1964,19 +1930,19 @@ Maybe the JavaScript code running in the browser was compiled with an older vers
 
   for (const [targetName, status] of Object.entries(mockStatuses)) {
     const uiTarget = ui.register(targetName);
-    const sendKey = statusToSpecialCaseSendKey(status);
+    const canSend = Update.canSend(status);
     uiTarget.render({
       status,
       compilationMode: status.compilationMode ?? "standard",
       elmCompiledTimestamp: 0,
       elmCompiledTimestampBeforeReload: status.elmCompiledTimestampBeforeReload,
       info: { ...(status.info ?? info), targetName },
-      sendKey,
+      canSend,
       openEditor: undefined,
       terminalColors: undefined,
     });
     if (status.tag === "CompileError") {
-      uiTarget.setErrors(status.errors, sendKey, { open: false });
+      uiTarget.setErrors(status.errors, canSend, { open: false });
     }
     uiTarget.openPanel();
     lastUiTarget = uiTarget;
@@ -2001,7 +1967,7 @@ Maybe the JavaScript code running in the browser was compiled with an older vers
         ]),
       },
     ],
-    undefined,
+    false,
   );
   lastUiTarget?.openPanel();
 }

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 
-import { retryWaitMs, SEND_KEY_DO_NOT_USE_ALL_THE_TIME } from "../client/Ui.ts";
+import { retryWaitMs } from "../client/Ui.ts";
 import {
   type Cmd,
   init,
@@ -187,7 +187,6 @@ const msg = {
     msg: {
       tag: "ChangedCompilationMode",
       compilationMode: "optimize",
-      sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
     },
   }),
   evalSucceeded: (date: Date): Msg => ({ tag: "EvalSucceeded", date }),
@@ -545,6 +544,38 @@ describe("client update", () => {
 
       > WebSocketMessageReceived SuccessfullyCompiled
         status: WaitingForReload, reason: compilation mode changed from standard to optimize., mode: optimize, timestamp: 1
+    `);
+  });
+
+  test("compilation mode can only be changed when connected and not busy", () => {
+    expect(
+      new Simulation()
+        .send(msg.changeCompilationMode)
+        .send(msg.connected)
+        .send(msg.changeCompilationMode)
+        .receive(upToDate)
+        .send(msg.changeCompilationMode)
+        .toString(),
+    ).toMatchInlineSnapshot(`
+      > init
+        status: Connecting, attempt 1, mode: standard, timestamp: 1
+
+      > UiMsg ChangedCompilationMode
+        status: Connecting, attempt 1, mode: standard, timestamp: 1
+
+      > WebSocketConnected
+        status: Busy, mode: standard, timestamp: 1
+
+      > UiMsg ChangedCompilationMode
+        status: Busy, mode: standard, timestamp: 1
+
+      > WebSocketMessageReceived StatusChanged AlreadyUpToDate
+        status: Idle, mode: standard, timestamp: 1
+        cmd: TriggerReachedIdleState AlreadyUpToDate
+
+      > UiMsg ChangedCompilationMode
+        status: Busy, mode: optimize, timestamp: 1
+        cmd: SendMessage ChangedCompilationMode
     `);
   });
 

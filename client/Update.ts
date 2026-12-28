@@ -6,16 +6,14 @@ import * as Codec from "tiny-decoders";
 
 import type { NonEmptyArray } from "../src/NonEmptyArray.ts";
 import type { CompilationModeWithProxy } from "../src/Types.ts";
-import {
-  type ExternalErrorsSource,
-  type FlashType,
-  type OpenEditorSetup,
-  type TerminalColors,
-  type OverlayError,
-  SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
-  type SendKey,
-  type Status,
-  type UiMsg,
+import type {
+  ExternalErrorsSource,
+  FlashType,
+  OpenEditorSetup,
+  TerminalColors,
+  OverlayError,
+  Status,
+  UiMsg,
 } from "./Ui.ts";
 import {
   type CompileError,
@@ -198,9 +196,6 @@ export type Cmd =
   | {
       tag: "SendMessage";
       message: WebSocketToServerMessage;
-      // This requires the “send key”. The idea is that this forces you to check
-      // `Status` before sending.
-      sendKey: SendKey;
     }
   | {
       tag: "SleepBeforeReconnect";
@@ -214,13 +209,13 @@ export type Cmd =
   | {
       tag: "UpdateErrorOverlay";
       errors: Map<string, OverlayError>;
-      sendKey: SendKey | undefined;
+      canSend: boolean;
       open: boolean;
     }
   | {
       tag: "UpdateExternalErrors";
       sources: Array<ExternalErrorsSource>;
-      sendKey: SendKey;
+      canSend: boolean;
     }
   | {
       tag: "UpdateGlobalStatus";
@@ -324,7 +319,6 @@ export function update(
               status: {
                 tag: "Idle",
                 date: msg.date,
-                sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
               },
             },
             [
@@ -358,7 +352,6 @@ export function update(
                 {
                   tag: "SendMessage",
                   message: { tag: "FocusedTab" },
-                  sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
                 } as const,
                 {
                   tag: "WebSocketTimeoutBegin",
@@ -485,6 +478,16 @@ export function update(
 }
 
 function onUiMsg(date: Date, msg: UiMsg, model: Model): [Model, Array<Cmd>] {
+  // The UI disables these actions when they aren’t possible, but the status
+  // might have changed since the UI was rendered.
+  if (
+    msg.tag !== "PressedConnectNow" &&
+    (!canSend(model.status) ||
+      (msg.tag === "ChangedCompilationMode" && model.status.tag === "Busy"))
+  ) {
+    return [model, []];
+  }
+
   switch (msg.tag) {
     case "ChangedCompilationMode":
       return [
@@ -504,7 +507,6 @@ function onUiMsg(date: Date, msg: UiMsg, model: Model): [Model, Array<Cmd>] {
               tag: "ChangedCompilationMode",
               compilationMode: msg.compilationMode,
             },
-            sendKey: msg.sendKey,
           },
         ],
       ];
@@ -526,7 +528,6 @@ function onUiMsg(date: Date, msg: UiMsg, model: Model): [Model, Array<Cmd>] {
           {
             tag: "SendMessage",
             message: { tag: "ChoseEditor", editor: msg.editor },
-            sendKey: msg.sendKey,
           },
         ],
       ];
@@ -543,7 +544,6 @@ function onUiMsg(date: Date, msg: UiMsg, model: Model): [Model, Array<Cmd>] {
               line: msg.line,
               column: msg.column,
             },
-            sendKey: msg.sendKey,
           },
         ],
       ];
@@ -571,7 +571,7 @@ function onWebSocketToClientMessage(
               errors: toOverlayErrors(errors),
             })),
             // We just got a message, so we are connected.
-            sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
+            canSend: true,
           },
         ],
       ];
@@ -717,7 +717,6 @@ function statusChanged(
           status: {
             tag: "Idle",
             date,
-            sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
           },
           compilationMode: status.compilationMode,
         },
@@ -766,7 +765,6 @@ function statusChanged(
           status: {
             tag: "CompileError",
             date,
-            sendKey: SEND_KEY_DO_NOT_USE_ALL_THE_TIME,
             errors: toOverlayErrors(status.errors),
           },
           compilationMode: status.compilationMode,
@@ -818,6 +816,32 @@ function isDisconnected(status: Status): boolean {
   return (
     status.tag === "SleepingBeforeReconnect" || status.tag === "Connecting"
   );
+}
+
+// Whether we can send messages to the server. The UI disables the actions that
+// send messages otherwise.
+export function canSend(status: Status): boolean {
+  switch (status.tag) {
+    case "CompileError":
+    case "Idle":
+    // It works well clicking an error location to open it in an editor while
+    // busy. (Switching compilation mode while busy is not supported, though.)
+    case "Busy":
+      return true;
+
+    // We can’t send messages about anything if we don’t have a connection.
+    case "Connecting":
+    case "FileProtocol":
+    case "SleepingBeforeReconnect":
+    case "WaitingForReload":
+    // We can’t really send messages if there are elm.json errors.
+    case "TargetError":
+    // These two _might_ work, but it’s unclear. They’re not supposed to happen
+    // anyway.
+    case "EvalError":
+    case "UnexpectedError":
+      return false;
+  }
 }
 
 function reconnect(

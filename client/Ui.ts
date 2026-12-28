@@ -30,21 +30,18 @@ export type UiMsg =
   | {
       tag: "ChangedCompilationMode";
       compilationMode: CompilationMode;
-      sendKey: SendKey;
     }
   | {
       tag: "ChoseEditor";
       // A preset ID or URL template (see `Editor.ts`). `null` forgets the
       // choice.
       editor: string | null;
-      sendKey: SendKey;
     }
   | {
       tag: "PressedOpenEditor";
       file: AbsolutePath;
       line: number;
       column: number;
-      sendKey: SendKey;
     }
   | {
       tag: "PressedConnectNow";
@@ -86,7 +83,6 @@ export type Status =
   | {
       tag: "CompileError";
       date: Date;
-      sendKey: SendKey;
       errors: Map<string, OverlayError>;
     }
   | {
@@ -115,7 +111,6 @@ export type Status =
   | {
       tag: "Idle";
       date: Date;
-      sendKey: SendKey;
     }
   | {
       tag: "SleepingBeforeReconnect";
@@ -135,12 +130,6 @@ export type Status =
       date: Date;
       reasons: Array<string>;
     };
-
-export type SendKey = typeof SEND_KEY_DO_NOT_USE_ALL_THE_TIME;
-
-export const SEND_KEY_DO_NOT_USE_ALL_THE_TIME: unique symbol = Symbol(
-  "This value is supposed to only be obtained via `Status`.",
-);
 
 // There is only one browser UI per page, even when there are several targets
 // (scripts) on the page. Each target runs its own copy of the client code, and
@@ -174,14 +163,14 @@ export type UiTarget = {
   // closes it, until the next time.
   setErrors: (
     errors: Map<string, OverlayError>,
-    sendKey: SendKey | undefined,
+    canSend: boolean,
     options: { open: boolean },
   ) => void;
   // Every target gets the same external errors from the server. New errors
   // open the error overlay, just like for `setErrors`.
   setExternalErrors: (
     sources: Array<ExternalErrorsSource>,
-    sendKey: SendKey | undefined,
+    canSend: boolean,
   ) => void;
   // For statuses that need the user’s attention.
   openPanel: () => void;
@@ -201,15 +190,15 @@ export type TargetSnapshot = {
   elmCompiledTimestamp: number;
   elmCompiledTimestampBeforeReload: number | undefined;
   info: Info;
-  // For actions that work in more statuses than the ones with a `sendKey`.
-  sendKey: SendKey | undefined;
+  // Whether we can send messages to the server (see `canSend` in Update.ts).
+  canSend: boolean;
   openEditor: OpenEditorSetup | undefined;
   terminalColors: TerminalColors | undefined;
 };
 
 type OverlayErrorsEntry = {
   errors: Map<string, OverlayError>;
-  sendKey: SendKey | undefined;
+  canSend: boolean;
   dispatch: (msg: UiMsg) => void;
 };
 
@@ -435,9 +424,9 @@ export function createUi(): Ui {
   // errors in the editor.
   let externalErrors: {
     sources: Array<ExternalErrorsSource>;
-    sendKey: SendKey | undefined;
+    canSend: boolean;
     targetName: string;
-  } = { sources: [], sendKey: undefined, targetName: "" };
+  } = { sources: [], canSend: false, targetName: "" };
   // Like in the terminal: Errors are shown one at a time by default. Not
   // saved: One at a time should be the default each time.
   let overlayShowAll = false;
@@ -463,7 +452,7 @@ export function createUi(): Ui {
   const getAllOverlayErrors = (): Array<OverlayErrorsEntry> => [
     ...externalErrors.sources.map(({ errors }): OverlayErrorsEntry => ({
       errors,
-      sendKey: externalErrors.sendKey,
+      canSend: externalErrors.canSend,
       dispatch: (msg: UiMsg) => {
         dispatchToTarget(externalErrors.targetName, msg);
       },
@@ -475,12 +464,12 @@ export function createUi(): Ui {
   const getErrorGroup = (): ErrorGroup<OverlayErrorItem> =>
     makeErrorGroup(
       "",
-      getAllOverlayErrors().flatMap(({ errors, sendKey, dispatch }) =>
+      getAllOverlayErrors().flatMap(({ errors, canSend, dispatch }) =>
         Array.from(errors, ([id, error]): OverlayErrorItem => ({
           id,
           location: error.location,
           error,
-          sendKey,
+          canSend,
           dispatch,
         })),
       ),
@@ -661,7 +650,7 @@ export function createUi(): Ui {
   const getOpenEditor = ():
     | {
         openEditor: OpenEditorSetup;
-        connectedTarget: { targetName: string; sendKey: SendKey } | undefined;
+        connectedTarget: { targetName: string } | undefined;
       }
     | undefined => {
     const snapshots = getSnapshots();
@@ -672,18 +661,14 @@ export function createUi(): Ui {
       return undefined;
     }
     const connected = snapshots.find(
-      (snapshot) =>
-        snapshot.openEditor !== undefined && snapshot.sendKey !== undefined,
+      (snapshot) => snapshot.openEditor !== undefined && snapshot.canSend,
     );
     return {
       openEditor,
       connectedTarget:
-        connected?.sendKey === undefined
+        connected === undefined
           ? undefined
-          : {
-              targetName: connected.info.targetName,
-              sendKey: connected.sendKey,
-            },
+          : { targetName: connected.info.targetName },
     };
   };
 
@@ -701,7 +686,7 @@ export function createUi(): Ui {
     env: OpenEditorEnv | undefined,
     location: LocationToOpen,
     dispatch: ((msg: UiMsg) => void) | undefined,
-    sendKey: SendKey | undefined,
+    canSend: boolean,
   ): void => {
     switch (env?.tag) {
       case "Url":
@@ -711,13 +696,12 @@ export function createUi(): Ui {
       // `undefined`: Haven’t heard from the server yet. Let it decide.
       case "Server":
       case undefined:
-        if (dispatch !== undefined && sendKey !== undefined) {
+        if (dispatch !== undefined && canSend) {
           dispatch({
             tag: "PressedOpenEditor",
             file: location.file,
             line: location.line,
             column: location.column,
-            sendKey,
           });
         }
         return;
@@ -746,7 +730,7 @@ export function createUi(): Ui {
         openEditor?.env ?? undefined,
         location,
         item.dispatch,
-        item.sendKey,
+        item.canSend,
       );
     }
   };
@@ -805,7 +789,7 @@ export function createUi(): Ui {
           (msg) => {
             dispatchToTarget(connectedTarget.targetName, msg);
           },
-          connectedTarget.sendKey,
+          true,
         );
       } else {
         openUrl(editorUrl(preset.template, location));
@@ -814,7 +798,6 @@ export function createUi(): Ui {
     dispatchToTarget(connectedTarget.targetName, {
       tag: "ChoseEditor",
       editor: editorString,
-      sendKey: connectedTarget.sendKey,
     });
     renderOverlay();
   };
@@ -1495,13 +1478,13 @@ export function createUi(): Ui {
 
         flash,
 
-        setErrors: (errors, sendKey, { open }) => {
+        setErrors: (errors, canSend, { open }) => {
           if (errors.size === 0) {
             overlayErrors.delete(entry.targetName);
           } else {
             overlayErrors.set(entry.targetName, {
               errors,
-              sendKey,
+              canSend,
               dispatch: (msg) => {
                 entry.callbacks?.onUiMsg(msg);
               },
@@ -1516,7 +1499,7 @@ export function createUi(): Ui {
           }
         },
 
-        setExternalErrors: (sources, sendKey) => {
+        setExternalErrors: (sources, canSend) => {
           const previousIds = new Set(
             externalErrors.sources.flatMap(({ errors }) =>
               Array.from(errors.keys()),
@@ -1525,7 +1508,7 @@ export function createUi(): Ui {
           const hasNewErrors = sources.some(({ errors }) =>
             Array.from(errors.keys()).some((id) => !previousIds.has(id)),
           );
-          externalErrors = { sources, sendKey, targetName: entry.targetName };
+          externalErrors = { sources, canSend, targetName: entry.targetName };
           renderOverlay();
           if (hasNewErrors) {
             flash("error");
@@ -3189,7 +3172,7 @@ export type Toggled =
     };
 
 function viewCompilationModeChooser(
-  { status, compilationMode: selectedMode, info, sendKey }: TargetSnapshot,
+  { status, compilationMode: selectedMode, info, canSend }: TargetSnapshot,
   dispatch: (msg: UiMsg) => void,
 ): { fieldset: HTMLElement | undefined; details: Array<HTMLElement> } {
   switch (status.tag) {
@@ -3201,9 +3184,9 @@ function viewCompilationModeChooser(
       return { fieldset: undefined, details: [] };
   }
 
-  // `Busy` has a special case send key, but switching compilation mode while
-  // busy is not supported.
-  const modeSendKey = status.tag === "Busy" ? undefined : sendKey;
+  // We can send while `Busy`, but switching compilation mode while busy is not
+  // supported.
+  const canChangeMode = canSend && status.tag !== "Busy";
 
   const compilationModes: Array<CompilationModeOption> = [
     { mode: "debug", name: "Debug", toggled: info.debugModeToggled },
@@ -3213,7 +3196,7 @@ function viewCompilationModeChooser(
 
   const fieldset = h(
     HTMLFieldSetElement,
-    { className: CLASS.modes, disabled: modeSendKey === undefined },
+    { className: CLASS.modes, disabled: !canChangeMode },
     h(
       HTMLLegendElement,
       { className: CLASS.visuallyHidden },
@@ -3230,18 +3213,16 @@ function viewCompilationModeChooser(
           name: `CompilationMode-${info.targetName}`,
           value: mode,
           checked: mode === selectedMode,
-          disabled: modeSendKey === undefined || toggled.tag === "Disabled",
+          disabled: !canChangeMode || toggled.tag === "Disabled",
           attrs: { [DATA_FOCUS_KEY]: `mode:${info.targetName}:${mode}` },
-          onchange:
-            modeSendKey === undefined
-              ? null
-              : () => {
-                  dispatch({
-                    tag: "ChangedCompilationMode",
-                    compilationMode: mode,
-                    sendKey: modeSendKey,
-                  });
-                },
+          onchange: canChangeMode
+            ? () => {
+                dispatch({
+                  tag: "ChangedCompilationMode",
+                  compilationMode: mode,
+                });
+              }
+            : null,
         }),
         name,
       ),
@@ -3380,7 +3361,7 @@ type OverlayErrorItem = {
   id: string;
   location: ErrorLocation | undefined;
   error: OverlayError;
-  sendKey: SendKey | undefined;
+  canSend: boolean;
   dispatch: (msg: UiMsg) => void;
 };
 
@@ -3436,7 +3417,7 @@ type LocationToOpen = {
 function getOverlayOpenEditorLocation(
   item: OverlayErrorItem | undefined,
 ): LocationToOpen | undefined {
-  return item?.sendKey === undefined
+  return item === undefined || !item.canSend
     ? undefined
     : getOpenEditorLocation(item.location);
 }
@@ -3745,13 +3726,9 @@ function viewOverlayError(
         : h(
             HTMLSpanElement,
             { className: CLASS.errorTitleLocation },
-            viewErrorLocation(
-              item.sendKey !== undefined,
-              error.location,
-              (location) => {
-                onOpenEditor(item, location);
-              },
-            ),
+            viewErrorLocation(item.canSend, error.location, (location) => {
+              onOpenEditor(item, location);
+            }),
           ),
     ),
     h(HTMLPreElement, {
