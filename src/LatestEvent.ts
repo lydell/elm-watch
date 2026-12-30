@@ -84,10 +84,10 @@ export function makeWatcherEvent(
 }
 
 // Sleep for a little bit to avoid unnecessary recompilation when using “save
-// all” in an editor, or when running `git switch some-branch` or `git restore
-// .`. These operations results in many files being added/changed/deleted,
-// usually with 0-1 ms between each event. This also lets atomic saves finish
-// before we check if files exist.
+// all” in an editor, or when running `git switch some-branch` or `git restore .`.
+// These operations result in many files being added/changed/deleted, usually
+// with 0-1 ms between each event. This also lets atomic saves finish before
+// we check if files exist.
 export const WATCHER_EVENT_SLEEP_MS = 10;
 
 export function getLatestEventSleepMs(
@@ -171,12 +171,12 @@ export function summarizeEvents(
   }
   const more = events.length > 1 ? ` +${events.length - 1} more` : "";
   const what = hasDisabledTargets ? "any enabled target" : "any target";
-  return latest.tag === "WatcherEvent" && eventsAreOnlyNotImported(events)
+  return latest.tag === "WatcherEvent" && noEventsAffectAnyTarget(events)
     ? `${printWatcherEventPath(latest, root)}${more} – not imported by ${what}`
     : `${printEventShort(latest, root)}${more}`;
 }
 
-function eventsAreOnlyNotImported(events: Array<LatestEvent>): boolean {
+function noEventsAffectAnyTarget(events: Array<LatestEvent>): boolean {
   return events.every(
     (event) => event.tag === "WatcherEvent" && !event.affectsAnyTarget,
   );
@@ -251,7 +251,7 @@ function printMessageWithTimeAndEmoji({
 }
 
 export function printEventsMessage(events: Array<LatestEvent>): string {
-  return eventsAreOnlyNotImported(events) ? "Nothing to do" : "Up to date";
+  return noEventsAffectAnyTarget(events) ? "Nothing to do" : "Up to date";
 }
 
 function printWebSocketConnectionRejectedReason(
