@@ -18,7 +18,7 @@ type alias Model =
 
 init : Model
 init =
-    { count = 0
+    { count = "0"
     }
 
 
@@ -37,7 +37,7 @@ view model =
     Html.div []
         [ Html.button [ onClick DecrementClicked ]
             [ Html.text Shared.minus ]
-        , Html.text (" " ++ String.fromInt model.count ++ " ")
+        , Html.text model.count
         , Html.button [ onClick IncrementClicked ]
             [ Html.text Shared.plus ]
         ]
