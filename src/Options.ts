@@ -162,9 +162,17 @@ const Options = Codec.fields(
 type OptionalKeys<T> = {
   [K in keyof T]-?: object extends Pick<T, K> ? K : never;
 }[keyof T];
+// `true` if A and B are assignable to each other, otherwise `false`. For unions
+// of keys, that means the exact same keys. The `[A]` and `[B]` wrapping stops
+// the conditional type from distributing over unions: without it, `Same<"a" |
+// "b", "a">` would be checked one member at a time and become `boolean`.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
+// Only accepts `true`, so `Check<false>` (or `Check<boolean>`) is a type error.
 type Check<T extends true> = T;
-export type OptionsInSyncWithIndexDts = [
+// Never used for anything – it exists only to make `tsc` fail if index.d.ts and
+// the codecs above get out of sync.
+// oxlint-disable-next-line no-unused-vars
+type OptionsInSyncWithIndexDts = [
   Check<Same<keyof Public.Options, keyof Codec.Infer<typeof Options>>>,
   Check<
     Same<
