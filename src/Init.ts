@@ -30,8 +30,6 @@ const elmWatchJson = bold("elm-watch.json");
 
 const JAVASCRIPT_API_DOCS_LINK = docsLink("javascript-api");
 
-type Language = EntrypointLanguage | "json";
-
 // `elm-watch init 2>/dev/null` feels like a reasonable thing to do in a script.
 // (Try to create an elm-watch.json and don’t care about errors.)
 export function init(
@@ -39,35 +37,22 @@ export function init(
   terminal: Terminal,
   args: Array<CliArg>,
 ): number {
-  const language = parseArgs(args);
+  // Using both flags is an error, just like `--debug` and `--optimize`.
+  switch (args.join(" ")) {
+    case "":
+      return initElmWatchJson(cwd, terminal);
 
-  switch (language) {
-    case undefined:
+    case "--javascript":
+      return initEntrypoint(cwd, terminal, "javascript");
+
+    case "--typescript":
+      return initEntrypoint(cwd, terminal, "typescript");
+
+    default:
       terminal.writeToStderrMakesALotOfSenseHere(
         `${bold("elm-watch init")} takes either no arguments, ${bold("--javascript")} or ${bold("--typescript")}.`,
       );
       return 1;
-
-    case "json":
-      return initElmWatchJson(cwd, terminal);
-
-    case "javascript":
-    case "typescript":
-      return initEntrypoint(cwd, terminal, language);
-  }
-}
-
-function parseArgs(args: Array<CliArg>): Language | undefined {
-  // Using both flags is an error, just like `--debug` and `--optimize`.
-  switch (args.join(" ")) {
-    case "":
-      return "json";
-    case "--javascript":
-      return "javascript";
-    case "--typescript":
-      return "typescript";
-    default:
-      return undefined;
   }
 }
 
