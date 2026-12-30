@@ -160,7 +160,6 @@ function baseHtml(faviconEmoji: string, title: string, body: Html): Html {
           }
           pre,
           code {
-            /* Not just monospace: Alone, it makes browsers shrink the font size. */
             font-family: ui-monospace, Menlo, Consolas, monospace;
           }
         </style>
