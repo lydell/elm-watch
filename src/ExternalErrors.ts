@@ -69,7 +69,8 @@ export function createErrorReporter(): ErrorReporter {
 
   const reporter: ErrorReporter = Object.freeze({
     set: (source: unknown, errors: unknown): void => {
-      if (typeof source !== "string" || !/^[^\p{Cc}]+$/u.test(source)) {
+      // Note that \n, \r, \t and ESC (\x1b, used for ANSI escape codes) count as control characters.
+      if (typeof source !== "string" || !/^[^\p{Control}]+$/u.test(source)) {
         throw new TypeError(
           `ErrorReporter#set: Expected the source to be a non-empty, single line string, but got: ${Codec.repr(source)}`,
         );
@@ -99,6 +100,10 @@ export function createErrorReporter(): ErrorReporter {
                 },
         }),
       );
+      // Do nothing if the errors haven’t changed. A common case is calling
+      // `set(source, [])` after every build, and most builds still have no
+      // errors. Without this, elm-watch would redraw the terminal and send the
+      // errors to all browsers for nothing.
       const previous = state.sources.get(source);
       if (
         Codec.JSON.stringify(ExternalErrors, previous ?? []) ===
