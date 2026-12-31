@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 26
 
-      # Build elm-watch so we can use it in the playground.
+      # Install elm-watch’s dependencies, so the playground can run it from source.
       - name: Internal cache node_modules
         id: internal-cache-node_modules
         uses: actions/cache@v6
@@ -31,9 +31,6 @@ jobs:
       - name: Internal npm ci
         if: steps.internal-cache-node_modules.outputs.cache-hit != 'true'
         run: npm ci --no-audit
-        working-directory: .
-      - name: Internal build
-        run: node --run build
         working-directory: .
 
       - name: Cache node_modules

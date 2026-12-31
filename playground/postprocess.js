@@ -4,7 +4,7 @@
  * Creates the postprocess function for a target.
  *
  * @param {string} targetName
- * @returns {import("elm-watch").Postprocess}
+ * @returns {import("../index.d.ts").Postprocess}
  */
 export function postprocessFor(targetName) {
   return (code) => {

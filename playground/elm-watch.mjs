@@ -1,17 +1,18 @@
 // @ts-check
 import * as http from "node:http";
 import { parseArgs } from "node:util";
-import { elmWatch } from "elm-watch";
+import { elmWatch } from "../src/index.ts";
 import { generate } from "./generate.js";
 import { postprocessFor } from "./postprocess.js";
 
 // Usage:
 //
-//     node --watch elm-watch.mjs hot
+//     node --run start
+//     node --run start -- Html Sandbox
+//     node --run start -- --generated=1
+//     node --run start -- --generated=3
 //     node elm-watch.mjs make --optimize
 //     node elm-watch.mjs make --optimize Html Sandbox
-//     node --watch elm-watch.mjs hot --generated=1
-//     node --watch elm-watch.mjs hot --generated=3
 const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: {
@@ -48,7 +49,7 @@ if (runMode !== "hot" && runMode !== "make") {
  * @param {Array<string>} inputs
  * @param {string} output
  * @param {string} [elmJson]
- * @returns {import("elm-watch").Target}
+ * @returns {import("../index.d.ts").Target}
  */
 function target(name, inputs, output, elmJson = "elm.json") {
   return {

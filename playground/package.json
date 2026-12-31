@@ -3,14 +3,12 @@
   "type": "module",
   "name": "playground",
   "scripts": {
-    "start": "node --watch elm-watch.mjs hot",
-    "build": "node elm-watch.mjs make --optimize",
-    "dev": "cd .. && node --run build && cd playground && node --watch elm-watch.mjs hot"
+    "start": "node --watch-path=../src --watch-path=../client --watch-path=elm-watch.mjs --watch-path=generate.js --watch-path=postprocess.js elm-watch.mjs hot",
+    "build": "node elm-watch.mjs make --optimize"
   },
   "devDependencies": {
     "elm": "0.19.1-6",
-    "elm-format": "0.8.8",
-    "elm-watch": "file:../build"
+    "elm-format": "0.8.8"
   },
   "allowScripts": {
     "elm": true,
