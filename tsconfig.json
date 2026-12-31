@@ -22,6 +22,8 @@
     "src",
     "client",
     "scripts",
+    "playground/*.js",
+    "playground/*.mjs",
     "tests/*.ts",
     "oxlint.config.ts",
     "vitest.config.ts"
