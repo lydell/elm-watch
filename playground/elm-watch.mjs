@@ -1,9 +1,14 @@
 // @ts-check
 import * as http from "node:http";
 import { parseArgs } from "node:util";
-import { elmWatch } from "../src/index.ts";
+import { elmWatch as elmWatchUntyped } from "../src/index.ts";
 import { generate } from "./generate.js";
 import { postprocessFor } from "./postprocess.js";
+
+// The source code validates the options at runtime and takes `unknown`. Use
+// the public types, like when importing from the npm package.
+/** @type {typeof import("../index.d.ts").elmWatch} */
+const elmWatch = elmWatchUntyped;
 
 // Usage:
 //
