@@ -17,9 +17,19 @@ import {
   nextWatcherEventHandled,
   run,
   sendSigterm,
+  waitForWatcherReady,
 } from "./HotHelpers.ts";
 
 expect.addSnapshotSerializer(stringSnapshotSerializer);
+
+// `bad-bin/compile-forever/elm` touches elm.json while installing, to make
+// elm-watch kill it. elm-watch ignores changes made before its watcher is
+// ready (which can take a while on macOS), so tell it when that is.
+async function signalWatcherReady(lock: string): Promise<void> {
+  await waitFor(() => fs.readFileSync(lock, "utf8") === "InstallStarted");
+  await waitForWatcherReady();
+  fs.writeFileSync(lock, "WatcherReady");
+}
 
 describe("hot", () => {
   afterEach(cleanupAfterEachTest);
@@ -41,33 +51,36 @@ describe("hot", () => {
     // only, and then succeed.
     fs.writeFileSync(lock, "LockAll");
 
-    const { terminal } = await run({
-      fixture,
-      args: [],
-      scripts: ["main.js"],
-      isTTY: false,
-      bin: "compile-forever",
-      env: {
-        ...TEST_ENV,
-        [__ELM_WATCH_ELM_TIMEOUT_MS]: "0",
-      },
-      init: (node) => {
-        window.Elm?.["Main"]?.init({ node });
-      },
-      onIdle: ({ idle }) => {
-        switch (idle) {
-          case 1:
-            // Hang on compile.
-            // `bad-bin/compile-forever/elm` then updates `lock` to succeed.
-            fs.writeFileSync(lock, "LockExceptInstall");
-            touch(input);
-            return "KeepGoing";
+    const [{ terminal }] = await Promise.all([
+      run({
+        fixture,
+        args: [],
+        scripts: ["main.js"],
+        isTTY: false,
+        bin: "compile-forever",
+        env: {
+          ...TEST_ENV,
+          [__ELM_WATCH_ELM_TIMEOUT_MS]: "0",
+        },
+        init: (node) => {
+          window.Elm?.["Main"]?.init({ node });
+        },
+        onIdle: ({ idle }) => {
+          switch (idle) {
+            case 1:
+              // Hang on compile.
+              // `bad-bin/compile-forever/elm` then updates `lock` to succeed.
+              fs.writeFileSync(lock, "LockExceptInstall");
+              touch(input);
+              return "KeepGoing";
 
-          default:
-            return "Stop";
-        }
-      },
-    });
+            default:
+              return "Stop";
+          }
+        },
+      }),
+      signalWatcherReady(lock),
+    ]);
 
     // The middle “Dependencies” line is when it’s interrupted.
     expect(grep(terminal, /[⏳✅]/u)).toMatchInlineSnapshot(`
@@ -102,21 +115,24 @@ describe("hot", () => {
     // Hang on installing dependencies.
     fs.writeFileSync(lock, "LockAll");
 
-    const { terminal } = await run({
-      fixture,
-      args: [],
-      scripts: ["main.js"],
-      isTTY: true,
-      bin: "compile-forever",
-      env: {
-        ...TEST_ENV,
-        [__ELM_WATCH_ELM_TIMEOUT_MS]: "0",
-      },
-      init: (node) => {
-        window.Elm?.["Main"]?.init({ node });
-      },
-      onIdle: () => "Stop",
-    });
+    const [{ terminal }] = await Promise.all([
+      run({
+        fixture,
+        args: [],
+        scripts: ["main.js"],
+        isTTY: true,
+        bin: "compile-forever",
+        env: {
+          ...TEST_ENV,
+          [__ELM_WATCH_ELM_TIMEOUT_MS]: "0",
+        },
+        init: (node) => {
+          window.Elm?.["Main"]?.init({ node });
+        },
+        onIdle: () => "Stop",
+      }),
+      signalWatcherReady(lock),
+    ]);
 
     expect(terminal).toMatchInlineSnapshot(`
       ✅ Main⧙                                           1.23 s E ¦  55 ms W |   9 ms I⧘
