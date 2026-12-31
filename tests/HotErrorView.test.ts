@@ -829,9 +829,10 @@ describe("hot error view", () => {
         // The browser has its own state, and is collapsed by default too.
         overlays.push(getOverlay());
         expect(
-          getOverlayElement("h2 + span + span button").getAttribute(
-            "aria-label",
-          ),
+          getOverlayElement("h2 + span + span button")
+            .getAttribute("aria-label")
+            // The path uses backslashes on Windows.
+            ?.replace(/\\/g, "/"),
         ).toBe("Open src/Main.elm:19:5 in editor");
         pressOverlayKey(" ");
         overlays.push(getOverlay());
