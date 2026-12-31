@@ -235,6 +235,8 @@ describe("hot", () => {
       lines
         .slice(0, secondRound + 1)
         .filter((line) => !line.includes("queued"))
+        // Whichever was compiled second also got a queue time (`Q`).
+        .map((line) => line.replace(/⧙ +\d+ ms Q \| /u, "⧙   "))
         .sort()
         .join("\n"),
     ).toMatchInlineSnapshot(`
@@ -242,7 +244,7 @@ describe("hot", () => {
       ⏳ One: elm make (typecheck only)
       ⏳ Two: elm make
       ⏳ Two: elm make (typecheck only)
-      ✅ One⧙     1 ms Q | 1.23 s E ¦  55 ms W |   9 ms I⧘
+      ✅ One⧙   1.23 s E ¦  55 ms W |   9 ms I⧘
       ✅ One⧙   765 ms T ¦  50 ms W⧘
       ✅ Two⧙   1.23 s E ¦  55 ms W |   9 ms I⧘
       ✅ Two⧙   765 ms T ¦  50 ms W⧘
