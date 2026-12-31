@@ -25,7 +25,7 @@ const links = new Map(
 function headingIds(markdown: string): Set<string> {
   const ids = new Set<string>();
   let inFence = false;
-  for (const line of markdown.split("\n")) {
+  for (const line of markdown.split(/\r?\n/)) {
     if (line.startsWith("```")) {
       inFence = !inFence;
       continue;
