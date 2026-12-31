@@ -626,6 +626,7 @@ function onWebSocketToClientMessage(
           terminalColors: {
             foregroundColor: msg.foregroundColor,
             backgroundColor: msg.backgroundColor,
+            colorScheme: msg.colorScheme,
           },
         },
         [],

@@ -1452,6 +1452,7 @@ function terminalColorsMessage(theme: Theme.Theme): WebSocketToClientMessage {
     tag: "TerminalColors",
     foregroundColor: theme.foreground,
     backgroundColor: theme.background,
+    colorScheme: Theme.getColorScheme(theme),
   };
 }
 

@@ -894,7 +894,7 @@ describe("hot reloading", () => {
       });
 
       expect(terminalColors).toMatchInlineSnapshot(
-        `--fg: rgb(204, 204, 204); --bg: rgb(32, 30, 30); --color-scheme: dark;`,
+        `--fg: #cccccc; --bg: #201e1e; --color-scheme: dark;`,
       );
     });
   });

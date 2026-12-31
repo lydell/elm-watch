@@ -48,7 +48,7 @@ describe("ansiToHtml", () => {
     expect(
       toHtml("\x1B[7minverse\x1B[31m red\x1B[27m back"),
     ).toMatchInlineSnapshot(
-      `<span style="color: rgb(32, 30, 30); background-color: rgb(204, 204, 204)">inverse</span><span style="color: rgb(32, 30, 30); background-color: rgb(205, 49, 49)"> red</span><span style="color: rgb(205, 49, 49)"> back</span>`,
+      `<span style="color: #201e1e; background-color: #cccccc">inverse</span><span style="color: #201e1e; background-color: rgb(205, 49, 49)"> red</span><span style="color: rgb(205, 49, 49)"> back</span>`,
     );
   });
 

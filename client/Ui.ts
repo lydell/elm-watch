@@ -56,6 +56,7 @@ export type OpenEditorSetup = {
 export type TerminalColors = {
   foregroundColor: string;
   backgroundColor: string;
+  colorScheme: "light" | "dark";
 };
 
 export type OverlayError = {
@@ -3927,17 +3928,10 @@ function setTerminalColors(
   topLayer: HTMLElement,
   terminalColors: TerminalColors | undefined,
 ): void {
-  const colorScheme =
-    terminalColors === undefined
-      ? undefined
-      : getColorScheme(
-          terminalColors.foregroundColor,
-          terminalColors.backgroundColor,
-        );
   setOrRemoveProperty(topLayer, "--fg", terminalColors?.foregroundColor);
   setOrRemoveProperty(topLayer, "--bg", terminalColors?.backgroundColor);
   // Makes scrollbars etc. light or dark like the terminal theme.
-  setOrRemoveProperty(topLayer, "--color-scheme", colorScheme);
+  setOrRemoveProperty(topLayer, "--color-scheme", terminalColors?.colorScheme);
 }
 
 function setOrRemoveProperty(
@@ -3950,31 +3944,4 @@ function setOrRemoveProperty(
   } else {
     element.style.setProperty(name, value);
   }
-}
-
-// The terminal colors are either `#rrggbb` or `rgb(r, g, b)` (see Theme.ts).
-// The theme is dark if the background is darker than the foreground.
-function getColorScheme(
-  foregroundColor: string,
-  backgroundColor: string,
-): "light" | "dark" | undefined {
-  const foreground = getLuminance(foregroundColor);
-  const background = getLuminance(backgroundColor);
-  return foreground === undefined || background === undefined
-    ? undefined
-    : background < foreground
-      ? "dark"
-      : "light";
-}
-
-function getLuminance(color: string): number | undefined {
-  const match =
-    /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(color) ??
-    /^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
-  if (match === null) {
-    return undefined;
-  }
-  const radix = color.startsWith("#") ? 16 : 10;
-  const [r, g, b] = match.slice(1).map((part) => Number.parseInt(part, radix));
-  return 0.2126 * (r ?? 0) + 0.7152 * (g ?? 0) + 0.0722 * (b ?? 0);
 }

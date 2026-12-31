@@ -1,6 +1,8 @@
 import type { Color } from "./ElmMakeError.ts";
 import type { Terminal } from "./Terminal.ts";
 
+// The foreground and background are always `#rrggbb` (so that their luminance
+// can be calculated). The palette colors can be any CSS color.
 export type Theme = {
   foreground: string;
   background: string;
@@ -72,8 +74,8 @@ export const COLOR_TO_TERMINAL_ESCAPE: Record<Color, string> = {
 
 export const DEFAULT_THEME: Theme = {
   // Picked using eye dropper on VSCode’s default dark theme, in its terminal.
-  foreground: "rgb(204, 204, 204)",
-  background: "rgb(32, 30, 30)",
+  foreground: "#cccccc",
+  background: "#201e1e",
   // Taken from the “Visual Studio Code” column at:
   // https://en.wikipedia.org/wiki/ANSI_escape_code#Colors
   palette: {
@@ -148,6 +150,14 @@ export function parseTheme(stdin: string): Theme | undefined {
 // most likely not the actual colors of the terminal.
 const MIN_CONTRAST_RATIO = 1.5;
 
+// The theme is dark if the background is darker than the foreground.
+export function getColorScheme(theme: Theme): "light" | "dark" {
+  return relativeLuminance(theme.background) <
+    relativeLuminance(theme.foreground)
+    ? "dark"
+    : "light";
+}
+
 // https://www.w3.org/TR/WCAG21/#dfn-contrast-ratio
 // The colors are in the `#rrggbb` format.
 function contrastRatio(color1: string, color2: string): number {
@@ -160,6 +170,7 @@ function contrastRatio(color1: string, color2: string): number {
 }
 
 // https://www.w3.org/TR/WCAG21/#dfn-relative-luminance
+// The color is in the `#rrggbb` format.
 function relativeLuminance(color: string): number {
   const [r = 0, g = 0, b = 0] = [1, 3, 5].map((index) => {
     const value = parseInt(color.slice(index, index + 2), 16) / 0xff;

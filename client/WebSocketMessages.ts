@@ -164,6 +164,7 @@ export const WebSocketToClientMessage = Codec.taggedUnion("tag", [
     tag: Codec.tag("TerminalColors"),
     foregroundColor: Codec.string,
     backgroundColor: Codec.string,
+    colorScheme: Codec.primitiveUnion(["light", "dark"]),
   },
   {
     tag: Codec.tag("SuccessfullyCompiled"),
