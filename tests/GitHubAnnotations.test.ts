@@ -66,6 +66,27 @@ describe("gitHubAnnotations", () => {
     `);
   });
 
+  test("CRLF in code excerpts becomes LF", () => {
+    // Elm copies source lines as is, so CRLF files give CRLF excerpts.
+    const [annotation] = gitHubAnnotations(env, cwd, [
+      Errors.elmMakeProblem(
+        markAsAbsolutePath(path.join(cwd, "src", "Main.elm")),
+        {
+          title: "TYPE MISMATCH",
+          region: {
+            start: { line: 1, column: 1 },
+            end: { line: 1, column: 2 },
+          },
+          message: ["Excerpt:\n\n1| a\r\n   ^"],
+        },
+        undefined,
+      ),
+    ]);
+    expect(annotation).toBe(
+      "::error file=frontend/src/Main.elm,line=1,col=1,endLine=1,endColumn=2,title=TYPE MISMATCH::Excerpt:%0A%0A1| a%0A   ^",
+    );
+  });
+
   test("files outside the repository are mentioned in the message", () => {
     const [annotation] = gitHubAnnotations(env, cwd, [
       externalError("Outside repo", { file: "../../c.ts", line: 1 }),

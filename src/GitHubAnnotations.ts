@@ -57,8 +57,11 @@ function errorCommand(
   const formatted = Object.entries({ ...properties, title }).map(
     ([key, value]) => `${key}=${escapeProperty(String(value))}`,
   );
+  // Elm copies source lines as is into code excerpts, so CRLF files (common on
+  // Windows) would leave a stray %0D in the message.
+  const message = content.replace(/\r\n/g, "\n");
   return `::error ${formatted.join(",")}::${escapeData(
-    messagePrefix === undefined ? content : `${messagePrefix}\n\n${content}`,
+    messagePrefix === undefined ? message : `${messagePrefix}\n\n${message}`,
   )}`;
 }
 
