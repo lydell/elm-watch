@@ -324,7 +324,7 @@ export class DevServer {
           crypto.timingSafeEqual(actualToken, expectedToken);
 
         if (!tokenIsCorrect) {
-          rejectUpgrade(socket, "401 Unauthorized", "Invalid token");
+          rejectUpgrade(socket, "403 Forbidden", "Invalid token");
           this.dispatch({
             tag: "WebSocketConnectionRejected",
             origin,
@@ -579,7 +579,7 @@ async function probe(port: number, host: string): Promise<ProbeResult> {
 
 function rejectUpgrade(
   socket: Duplex,
-  status: "401 Unauthorized" | "403 Forbidden" | "404 Not Found",
+  status: "403 Forbidden" | "404 Not Found",
   message: string,
 ): void {
   socket.write(`HTTP/1.1 ${status}\r\nX-Reason: ${message}\r\n\r\n`);

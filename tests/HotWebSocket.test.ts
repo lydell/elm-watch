@@ -404,7 +404,7 @@ describe("hot", () => {
         ✅ ⧙13:10:05⧘ Up to date   ⧙rejected web socket from unknown origin: invalid security token⧘
       `);
 
-      expect(statuses).toStrictEqual([403, 403, 403, 403, 403, 404, 401]);
+      expect(statuses).toStrictEqual([403, 403, 403, 403, 403, 404, 403]);
     });
 
     test("web socket protocol errors do not crash elm-watch", async () => {

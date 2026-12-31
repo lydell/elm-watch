@@ -47,8 +47,10 @@ async function withServer(
     connect: (
       headers: http.OutgoingHttpHeaders,
       urlPath?: string,
+      token?: string,
     ) => Promise<string>;
     rejections: Array<unknown>;
+    port: number;
   }) => Promise<void>,
 ): Promise<void> {
   const server = new DevServer({
@@ -96,10 +98,11 @@ async function withServer(
   const connect = (
     headers: http.OutgoingHttpHeaders,
     urlPath = "/elm-watch",
+    token = TOKEN,
   ): Promise<string> =>
     new Promise((resolve, reject) => {
       const webSocket = new WebSocket(
-        `ws://127.0.0.1:${port}${urlPath}?webSocketToken=${TOKEN}`,
+        `ws://127.0.0.1:${port}${urlPath}?webSocketToken=${token}`,
         { headers },
       );
       webSocket.on("open", () => {
@@ -115,7 +118,7 @@ async function withServer(
     });
 
   try {
-    await f({ get, connect, rejections });
+    await f({ get, connect, rejections, port });
   } finally {
     await server.close();
   }
@@ -287,6 +290,37 @@ describe("DevServer", () => {
         `404 Invalid URL`,
       );
       expect(rejections).toHaveLength(5);
+    });
+  });
+
+  test("WebSocket: token", async () => {
+    await withServer([], async ({ connect, rejections }) => {
+      expect(await connect({}, "/elm-watch", "wrong")).toMatchInlineSnapshot(
+        `403 Invalid token`,
+      );
+      expect(await connect({}, "/elm-watch", "")).toMatchInlineSnapshot(
+        `403 Invalid token`,
+      );
+      expect(rejections).toHaveLength(2);
+    });
+  });
+
+  // Clients based on undici (such as Node.js’ global WebSocket, and jsdom)
+  // follow the fetch spec and re-send the handshake once after a 401
+  // Unauthorized (to add credentials from the URL – even if there are none).
+  // Browsers don’t. A 403 Forbidden makes every client try just once, so the
+  // rejection isn’t printed twice.
+  test("WebSocket: wrong token rejects Node.js’ global WebSocket just once", async () => {
+    await withServer([], async ({ rejections, port }) => {
+      await new Promise<void>((resolve) => {
+        const webSocket = new globalThis.WebSocket(
+          `ws://127.0.0.1:${port}/elm-watch?webSocketToken=wrong`,
+        );
+        webSocket.addEventListener("close", () => {
+          resolve();
+        });
+      });
+      expect(rejections).toHaveLength(1);
     });
   });
 
