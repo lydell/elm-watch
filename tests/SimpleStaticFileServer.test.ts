@@ -214,7 +214,7 @@ describe("SimpleStaticFileServer", () => {
       .toMatchInlineSnapshot(`
         200
         content-type: text/html; charset=utf-8
-        content-length: 3090
+        content-length: 2672
         <!DOCTYPE html>
             <html lang="en">
               <head>…</head>
