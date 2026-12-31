@@ -32,7 +32,7 @@ export async function runSerially<T>(
     state.queued = undefined;
     return runSerially(state, f);
   };
-  const queued = state.running.then(runQueued, runQueued);
+  const queued = state.running.catch(() => undefined).then(runQueued);
   state.queued = queued;
   return queued;
 }

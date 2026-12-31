@@ -1363,15 +1363,16 @@ function webSocketSend(
     return;
   }
   const next = (pending ?? Promise.resolve())
-    .then(() => message)
-    .then(
-      (resolvedMessage) => {
-        webSocketSendNow(webSocket, resolvedMessage);
-      },
-      () => {
+    .then(async () => {
+      let resolvedMessage;
+      try {
+        resolvedMessage = await message;
+      } catch {
         // The error is handled by whoever created the message.
-      },
-    )
+        return;
+      }
+      webSocketSendNow(webSocket, resolvedMessage);
+    })
     .finally(() => {
       if (pendingSends.get(webSocket) === next) {
         pendingSends.delete(webSocket);
