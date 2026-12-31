@@ -1,3 +1,4 @@
+// @ts-check
 // A pretend backend. In a real project, this could be written in any language.
 import * as http from "node:http";
 
