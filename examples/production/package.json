@@ -7,7 +7,7 @@
     "build": "node elm-watch.mjs make --optimize"
   },
   "devDependencies": {
-    "@swc/core": "1.16.20",
+    "@swc/core": "1.16.31",
     "elm": "0.19.1-6",
     "elm-format": "0.8.8",
     "elm-watch": "file:../../build"

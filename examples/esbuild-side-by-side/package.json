@@ -15,7 +15,7 @@
     "elm-watch": "file:../../build",
     "esbuild": "0.28.2",
     "js-confetti": "0.13.1",
-    "run-pty": "7.0.0",
+    "run-pty": "7.0.1",
     "typescript": "7.0.2"
   },
   "allowScripts": {

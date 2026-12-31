@@ -8,15 +8,15 @@
     "check": "tsc"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.5",
     "elm": "0.19.1-6",
     "elm-format": "0.8.8",
     "elm-ts-types": "1.0.2",
     "elm-watch": "file:../../build",
     "js-confetti": "0.13.1",
-    "rolldown": "1.2.15",
+    "rolldown": "1.5.0",
     "typescript": "7.0.2",
-    "vite": "8.3.5"
+    "vite": "8.4.4"
   },
   "allowScripts": {
     "elm": true,

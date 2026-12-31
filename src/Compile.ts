@@ -1631,12 +1631,10 @@ function onlyElmMakeErrorsRelatedToOutput(
   outputState: OutputState,
   elmMakeResult: Exclude<SpawnElm.RunElmMakeResult, { tag: "Killed" }>,
 ): Exclude<SpawnElm.RunElmMakeResult, { tag: "Killed" }> {
-  if (
-    !(
-      elmMakeResult.tag === "ElmMakeError" &&
-      elmMakeResult.error.type === "compile-errors"
-    )
-  ) {
+  if (!(
+    elmMakeResult.tag === "ElmMakeError" &&
+    elmMakeResult.error.type === "compile-errors"
+  )) {
     // Note: In this case we don’t know which targets the error is for. In
     // theory, just one target might be the culprit for this error. We used to
     // have code that re-ran typecheck-only with one target at a time to know

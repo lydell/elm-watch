@@ -14,21 +14,21 @@
     "build": "node scripts/Build.ts"
   },
   "devDependencies": {
-    "@types/node": "22.20.5",
+    "@types/node": "22.20.8",
     "@types/ws": "8.18.2",
-    "@vitest/coverage-v8": "5.0.5",
+    "@vitest/coverage-v8": "5.1.2",
     "elm": "0.19.1-6",
     "elm-format": "0.8.8",
-    "globals": "17.13.0",
+    "globals": "17.15.0",
     "jsdom": "27.4.0",
     "lamdera": "0.19.3-1.5.1",
-    "oxfmt": "0.74.0",
-    "oxlint": "1.89.0",
-    "oxlint-tsgolint": "7.0.2005",
-    "rolldown": "1.2.15",
-    "run-pty": "7.0.0",
+    "oxfmt": "0.83.0",
+    "oxlint": "1.98.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "rolldown": "1.5.0",
+    "run-pty": "7.0.1",
     "typescript": "7.0.2",
-    "vitest": "5.0.5"
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "tiny-decoders": "^24.0.0",
