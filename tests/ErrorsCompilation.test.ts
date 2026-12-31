@@ -203,6 +203,14 @@ describe("errors", () => {
       const elmStuff = path.join(dir, "elm-stuff");
       const iDat = path.join(elmStuff, "0.19.1", "i.dat");
       await rimraf(elmStuff);
+      // Install packages first, by compiling a file that can't exist (like
+      // elm-watch does). Compiling right away without elm-stuff/ can crash
+      // with “d.dat: resource busy (file is locked)”, since Elm then writes
+      // d.dat twice at the same time:
+      // https://github.com/elm/compiler/issues/2258
+      spawnSync("elm", ["make", "--output=/dev/null", "elm.json/X.elm"], {
+        cwd: dir,
+      });
       const result = spawnSync(
         "elm",
         ["make", "--output=/dev/null", "src/Main.elm"],
