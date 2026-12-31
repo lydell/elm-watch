@@ -98,7 +98,6 @@ async function withServer(
     const server = new DevServer({
       createServer: ({ onRequest, onUpgrade }) =>
         http.createServer(onRequest).on("upgrade", onUpgrade),
-      getNow: () => new Date(),
       portChoice: { tag: "NoPort" },
       host: markAsHost("127.0.0.1"),
       staticFilesDirectory:

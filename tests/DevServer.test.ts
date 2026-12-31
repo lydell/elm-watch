@@ -31,7 +31,6 @@ const TOKEN = "token";
 const OPTIONS: DevServerOptions = {
   createServer: ({ onRequest, onUpgrade }) =>
     http.createServer(onRequest).on("upgrade", onUpgrade),
-  getNow: () => new Date(),
   portChoice: { tag: "NoPort" },
   host: markAsHost("127.0.0.1"),
   staticFilesDirectory: undefined,
@@ -322,6 +321,38 @@ describe("DevServer", () => {
       });
       expect(rejections).toHaveLength(1);
     });
+  });
+
+  test("a web socket connecting in the same millisecond as another still gets a higher priority", async () => {
+    // Freeze the clock, so that both web sockets connect in the same millisecond.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const server = new DevServer(OPTIONS);
+    const priorities: Array<number> = [];
+    server.setDispatch((msg) => {
+      if (msg.tag === "WebSocketConnected") {
+        priorities.push(msg.connection.priority);
+        msg.connection.webSocket.close();
+      }
+    });
+    try {
+      await server.listening;
+      for (let i = 0; i < 2; i++) {
+        await new Promise<void>((resolve, reject) => {
+          const webSocket = new WebSocket(
+            `ws://127.0.0.1:${server.port}/elm-watch?webSocketToken=${TOKEN}`,
+          );
+          webSocket.on("close", () => {
+            resolve();
+          });
+          webSocket.on("error", reject);
+        });
+      }
+      expect(priorities).toHaveLength(2);
+      expect(priorities[1]).toBeGreaterThan(priorities[0] ?? Infinity);
+    } finally {
+      vi.useRealTimers();
+      await server.close();
+    }
   });
 
   test("messages received while dispatch is unset are queued and replayed", async () => {

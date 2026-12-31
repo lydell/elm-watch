@@ -344,7 +344,6 @@ const initMutable =
     const { server: devServer, isNew: isNewDevServer } =
       devServerHolder.getOrCreate({
         createServer,
-        getNow,
         portChoice,
         host: project.host,
         staticFilesDirectory: project.staticFilesDir,
@@ -1146,7 +1145,7 @@ const runCmd =
         return;
 
       case "WebSocketUpdatePriority":
-        cmd.connection.priority = getNow().getTime();
+        cmd.connection.priority = mutable.devServer.nextPriority();
         return;
     }
   };

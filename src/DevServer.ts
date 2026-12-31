@@ -24,7 +24,6 @@ import * as SimpleStaticFileServer from "./SimpleStaticFileServer.ts";
 import type {
   AbsolutePath,
   CreateServer,
-  GetNow,
   StaticFilesDir,
   TargetName,
   WebSocketToken,
@@ -44,8 +43,9 @@ const WEBSOCKET_URL_REGEX = /^\/elm-watch(?:\/\d+)?\?/;
 export type WebSocketConnection = {
   webSocket: WebSocket;
   urlParams: URLSearchParams;
-  // When the web socket connected, or when its tab was last focused. Outputs
-  // with recently connected or focused web sockets are compiled first.
+  // When the web socket connected, or when its tab was last focused (from
+  // `DevServer.nextPriority`). Outputs with recently connected or focused web
+  // sockets are compiled first.
   priority: number;
 };
 
@@ -54,7 +54,8 @@ export type WebSocketConnection = {
 // need to wait across restarts.
 export type OutputRequest = {
   targetName: TargetName;
-  // When the request was made. Outputs with recent requests are compiled first.
+  // When the request was made (from `DevServer.nextPriority`). Outputs with
+  // recent requests are compiled first.
   priority: number;
   // Serve the file on disk.
   serveFile: () => void;
@@ -121,7 +122,6 @@ export type WebSocketConnectionRejectedReason =
 
 export type DevServerOptions = {
   createServer: CreateServer;
-  getNow: GetNow;
   portChoice: PortChoice;
   host: Host;
   staticFilesDirectory: StaticFilesDir | undefined;
@@ -150,6 +150,8 @@ export class DevServer {
 
   private outputRequests = new Set<OutputRequest>();
 
+  private lastPriority = 0;
+
   isHTTPS: boolean;
 
   port: Port;
@@ -172,7 +174,6 @@ export class DevServer {
 
   constructor({
     createServer,
-    getNow,
     portChoice,
     host,
     staticFilesDirectory,
@@ -235,7 +236,7 @@ export class DevServer {
             // browser has given up on the request already.)
             const outputRequest: OutputRequest = {
               targetName,
-              priority: getNow().getTime(),
+              priority: this.nextPriority(),
               serveFile: () => {
                 this.outputRequests.delete(outputRequest);
                 serveStatic();
@@ -348,7 +349,7 @@ export class DevServer {
             const connection: WebSocketConnection = {
               webSocket,
               urlParams,
-              priority: getNow().getTime(),
+              priority: this.nextPriority(),
             };
             this.connections.add(connection);
 
@@ -460,6 +461,15 @@ export class DevServer {
         }
       });
     }
+  }
+
+  // A higher priority than all previous ones. A counter rather than a timestamp,
+  // since two web sockets often connect within the same millisecond (such as
+  // two Elm apps on the same page reconnecting after a reload), and then the
+  // one that connected last would not be prioritized.
+  nextPriority(): number {
+    this.lastPriority++;
+    return this.lastPriority;
   }
 
   // Requests not yet responded to, and not given up on by the browser.
