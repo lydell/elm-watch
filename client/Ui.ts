@@ -2841,15 +2841,23 @@ function summaryLabel(
   externalSources: Array<string>,
 ): string {
   const targetsLabel = summaryLabelForTargets(snapshots);
-  const last = externalSources[externalSources.length - 1];
-  const rest = externalSources.slice(0, -1);
-  return last === undefined
+  return externalSources.length === 0
     ? targetsLabel
-    : `${targetsLabel}. ${
-        rest.length === 0
-          ? `${last} has`
-          : `${rest.join(", ")} and ${last} have`
+    : `${targetsLabel}. ${humanList(externalSources, "and")} ${
+        externalSources.length === 1 ? "has" : "have"
       } errors`;
+}
+
+// "a", "a and b", "a, b and c"
+export function humanList(list: Array<string>, joinWord: string): string {
+  const { length } = list;
+  return length <= 1
+    ? list.join("")
+    : length === 2
+      ? list.join(` ${joinWord} `)
+      : `${list.slice(0, length - 2).join(", ")}, ${list
+          .slice(-2)
+          .join(` ${joinWord} `)}`;
 }
 
 function summaryLabelForTargets(snapshots: Array<TargetSnapshot>): string {

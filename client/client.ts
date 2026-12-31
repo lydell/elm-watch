@@ -16,6 +16,7 @@ import {
 } from "./css.ts";
 import {
   createUi,
+  humanList,
   type Info,
   type OverlayError,
   retryWaitMs,
@@ -1703,17 +1704,6 @@ function noDebuggerReason(noDebuggerProgramTypes: Set<ProgramType>): string {
     Array.from(noDebuggerProgramTypes, (programType) => `\`${programType}\``),
     "and",
   )} programs.`;
-}
-
-function humanList(list: Array<string>, joinWord: string): string {
-  const { length } = list;
-  return length <= 1
-    ? list.join("")
-    : length === 2
-      ? list.join(` ${joinWord} `)
-      : `${list.slice(0, length - 2).join(", ")}, ${list
-          .slice(-2)
-          .join(` ${joinWord} `)}`;
 }
 
 function renderMockStatuses(ui: Ui | undefined): void {
